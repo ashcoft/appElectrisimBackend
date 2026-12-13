@@ -128,7 +128,7 @@ import motor_starting_electrisim
 import json
 
 from flask import Flask, request, jsonify, make_response, Response, stream_with_context
-from flask_cors import CORS, cross_origin #żeby działało trzeba wywołać polecenie pip install -U flask-cors==3.0.10 
+from flask_cors import CORS, cross_origin #żeby działało trzeba wywołać polecenie pip install -U flask-cors==3.0.10
 import pandapower as pp
 import pandas as pd
 import gzip
@@ -160,8 +160,8 @@ cors_origins = [o.strip() for o in _cors_env.split(',') if o.strip()] if _cors_e
 ]
 
 # CORS configuration for both development and production
-CORS(app, 
-     origins=cors_origins, 
+CORS(app,
+     origins=cors_origins,
      methods=['GET', 'POST', 'OPTIONS'],
      allow_headers=['Content-Type', 'Authorization', 'Accept', 'Accept-Encoding',
                     'Content-Encoding', 'Access-Control-Allow-Credentials'],
@@ -243,9 +243,9 @@ def simulation():
             _console(f"payload keys={len(in_data)} typs={_typs[:16]}")
         except Exception:
             _console('payload (unprintable)')
-       
+
         Busbars = {}
-        
+
         # BESS dispatch reversal / P-step voltage screening (OpenDER + OpenDSS)
         bess_rev_params = in_data.get('bess_dispatch_reversal_params')
         if isinstance(bess_rev_params, dict) and bess_rev_params.get('typ') == 'BessDispatchReversalOpenDss':
@@ -367,45 +367,45 @@ def simulation():
             # Extract user email for logging
             user_email = bess_params.get('user_email', 'unknown@user.com')
             print(f"=== BESS SIZING REQUESTED BY USER: {user_email} ===")
-            
+
             # Extract BESS sizing parameters
             frequency = float(bess_params.get('frequency', 50))
             algorithm = bess_params.get('algorithm', 'nr')
             calculation_mode = bess_params.get('calculationMode', 'single')
-            
+
             # Check if multiple scenarios mode
             if calculation_mode == 'multiple' and 'scenarios' in bess_params:
                 scenarios = bess_params.get('scenarios', [])
                 print(f"=== MULTIPLE SCENARIOS MODE: {len(scenarios)} scenarios ===")
-                
+
                 scenario_results = []
                 for scenario in scenarios:
                     scenario_name = scenario.get('name', 'Unknown')
                     scenario_p = float(scenario.get('p', 0.0))
                     scenario_q = float(scenario.get('q', 0.0))
-                    
+
                     print(f"=== Processing scenario: {scenario_name} (P={scenario_p} MW, Q={scenario_q} Mvar) ===")
-                    
+
                     # Create fresh network for each scenario (as in notebook)
                     net = pp.create_empty_network(f_hz=frequency)
                     Busbars = pandapower_electrisim.create_busbars(in_data, net)
                     pandapower_electrisim.create_other_elements(in_data, net, None, Busbars)
-                    
+
                     # Create scenario-specific params
                     scenario_params = bess_params.copy()
                     scenario_params['targetP'] = scenario_p
                     scenario_params['targetQ'] = scenario_q
-                    
+
                     # Run BESS sizing calculation for this scenario
                     scenario_result_json = pandapower_electrisim.bess_sizing(net, scenario_params)
                     scenario_result = json.loads(scenario_result_json)
-                    
+
                     # Add scenario name to result
                     scenario_result['scenario_name'] = scenario_name
                     scenario_result['scenario_p'] = scenario_p
                     scenario_result['scenario_q'] = scenario_q
                     scenario_results.append(scenario_result)
-                
+
                 # Aggregate results
                 response_data = json.dumps({
                     'calculationMode': 'multiple',
@@ -415,16 +415,16 @@ def simulation():
             else:
                 # Single target mode (existing logic)
                 print(f"=== SINGLE TARGET MODE ===")
-                
+
                 # Create network
                 net = pp.create_empty_network(f_hz=frequency)
                 Busbars = pandapower_electrisim.create_busbars(in_data, net)
                 # Process all elements (create_other_elements loops internally, so call once)
                 pandapower_electrisim.create_other_elements(in_data, net, None, Busbars)
-                
+
                 # Run BESS sizing calculation
                 response_data = pandapower_electrisim.bess_sizing(net, bess_params)
-            
+
             # Check if client accepts gzip compression
             accept_encoding = request.headers.get('Accept-Encoding', '')
             if 'gzip' in accept_encoding and len(response_data) > 1024:
@@ -436,9 +436,9 @@ def simulation():
                 return response
             else:
                 return response_data
-              
+
         #utworzenie sieci - w pierwszej petli sczytujemy parametry symulacji i tworzymy szyny
-        for x in in_data:    
+        for x in in_data:
             typ = _element_typ(in_data[x])
             if not typ:
                 continue
@@ -451,7 +451,7 @@ def simulation():
             if "OptimalPowerFlowPandaPower" in typ:
                 # Extract user email for logging
                 user_email = in_data[x].get('user_email', 'unknown@user.com')
-                
+
                 # Extract OPF parameters
                 opf_params = {
                     'opf_type': in_data[x]['opf_type'],
@@ -481,16 +481,16 @@ def simulation():
                     'dcline_cost_cp1': in_data[x].get('dcline_cost_cp1') or {},
                     'dcline_cost_cp2': in_data[x].get('dcline_cost_cp2') or {},
                 }
-                
+
                 # Create network
                 net = pp.create_empty_network(f_hz=opf_params['frequency'])
                 Busbars = pandapower_electrisim.create_busbars(in_data, net)
                 pandapower_electrisim.create_other_elements(in_data, net, x, Busbars)
-                
+
                 # Run optimal power flow
                 response = pandapower_electrisim.optimalPowerFlow(net, opf_params)
                 return jsonify(response) # Changed to jsonify for direct dict return
-            
+
             if "PowerFlowPandaPower" in typ:
                 # Extract user email for logging
                 user_email = in_data[x].get('user_email', 'unknown@user.com')
@@ -522,7 +522,7 @@ def simulation():
                     )
                     response_data = warm_loadflow.remember_after_full(
                         response_data, net, Busbars, in_data[x], user_email,
-                    )  
+                    )
 
                 # Check if client accepts gzip compression
                 accept_encoding = request.headers.get('Accept-Encoding', '')
@@ -536,8 +536,8 @@ def simulation():
                     return response
                 else:
                     return response_data
-            
-            
+
+
             if "RPCAnalysisPandaPower" in typ:
                 user_email = in_data[x].get('user_email', 'unknown@user.com')
                 print(f"=== RPC ANALYSIS REQUESTED BY USER: {user_email} ===")
@@ -870,7 +870,7 @@ def simulation():
                 response_data = pandapower_electrisim.shortcircuit(
                     net, in_data[x], in_data, export_python=export_python, Busbars=Busbars,
                 )
-                
+
                 # Check if client accepts gzip compression
                 accept_encoding = request.headers.get('Accept-Encoding', '')
                 if 'gzip' in accept_encoding and len(response_data) > 1024:  # Only compress if > 1KB
@@ -1027,7 +1027,7 @@ def simulation():
                     return response
                 else:
                     return response_data
-           
+
             if "DgInterconnectionOpenDss" in typ:
                 user_email = in_data[x].get('user_email', 'unknown@user.com')
                 print(f"=== DG INTERCONNECTION SCREENING REQUESTED BY USER: {user_email} ===")
@@ -1045,7 +1045,7 @@ def simulation():
             if "PowerFlowOpenDss" in typ:
                 # Extract user email for logging
                 user_email = in_data[x].get('user_email', 'unknown@user.com')
-                
+
                 # Extract OpenDSS parameters based on OpenDSS documentation
                 # Reference: https://opendss.epri.com/PowerFlow.html
                 frequency = float(in_data[x]['frequency'])  # Base frequency (Hz)
@@ -1062,7 +1062,7 @@ def simulation():
                 monte_carlo_number = in_data[x].get('monteCarloNumber', 100)
                 monte_carlo_random = in_data[x].get('monteCarloRandom', 'Uniform')
                 monte_carlo_hour = in_data[x].get('monteCarloHour')
-                
+
                 # For backwards compatibility, default to standard power flow when analysisType is missing
                 if str(analysis_type).lower() == 'harmonic':
                     response_data = opendss_electrisim.harmonic_analysis(
@@ -1086,20 +1086,20 @@ def simulation():
                     )
                 else:
                     response_data = opendss_electrisim.powerflow(
-                        in_data, 
-                        frequency, 
+                        in_data,
+                        frequency,
                         mode,
-                        algorithm, 
+                        algorithm,
                         loadmodel,
-                        max_iterations, 
-                        tolerance, 
+                        max_iterations,
+                        tolerance,
                         controlmode,
                         export_commands,
                         monte_carlo_number,
                         monte_carlo_random,
                         monte_carlo_hour
                     )
-                
+
                 # Check if client accepts gzip compression
                 accept_encoding = request.headers.get('Accept-Encoding', '')
                 if 'gzip' in accept_encoding and len(response_data) > 1024:  # Only compress if > 1KB
@@ -1112,7 +1112,7 @@ def simulation():
                     return response
                 else:
                     return response_data
-            
+
             if "DataCenterSiteScreeningPandaPower" in typ:
                 user_email = in_data[x].get('user_email', 'unknown@user.com')
                 import data_center_site_screening_electrisim
@@ -1259,7 +1259,7 @@ def simulation():
             if "ContingencyAnalysisPandaPower" in typ:
                 # Extract user email for logging
                 user_email = in_data[x].get('user_email', 'unknown@user.com')
-                
+
                 # Extract contingency analysis parameters
                 contingency_params = {
                     'element_type': in_data[x].get('element_type', 'line'),
@@ -1269,16 +1269,16 @@ def simulation():
                     'max_vm_pu': in_data[x].get('max_vm_pu', '1.05'),
                     'max_loading_percent': in_data[x].get('max_loading_percent', '100'),
                 }
-                
+
                 # Create network at the system frequency chosen in the dialog (line charging
                 # scales with it; older clients send none and get 50 Hz as before).
                 net = pp.create_empty_network(f_hz=_parse_frequency(in_data[x].get('frequency', '50')))
                 Busbars = pandapower_electrisim.create_busbars(in_data, net)
                 pandapower_electrisim.create_other_elements(in_data, net, x, Busbars)
-                
+
                 # Run contingency analysis
                 response_data = pandapower_electrisim.contingency_analysis(net, contingency_params)
-                
+
                 # Check if client accepts gzip compression
                 accept_encoding = request.headers.get('Accept-Encoding', '')
                 if 'gzip' in accept_encoding and len(response_data) > 1024:  # Only compress if > 1KB
@@ -1337,7 +1337,7 @@ def simulation():
                 # Extract user email for logging
                 user_email = in_data[x].get('user_email', 'unknown@user.com')
                 print(f"=== ECONOMIC ANALYSIS REQUESTED BY USER: {user_email} ===")
-                
+
                 # Extract economic analysis parameters
                 economic_params = {
                     'frequency': _parse_frequency(in_data[x].get('frequency', '50')),
@@ -1354,21 +1354,21 @@ def simulation():
                     'energy_price_per_mwh': in_data[x].get('energy_price_per_mwh'),
                     'energy_price_currency': in_data[x].get('energy_price_currency', 'EUR')
                 }
-                
+
                 # Create network
                 net = pp.create_empty_network(f_hz=economic_params['frequency'])
                 Busbars = pandapower_electrisim.create_busbars(in_data, net)
                 pandapower_electrisim.create_other_elements(in_data, net, x, Busbars)
-                
+
                 # Run economic analysis
                 response = pandapower_electrisim.economic_analysis(net, in_data, economic_params)
                 print(f"=== ECONOMIC ANALYSIS RESPONSE: total_capex={response.get('total_capex')}, total_power_losses_mw={response.get('total_power_losses_mw')}, error={response.get('error')} ===")
                 return jsonify(response)
-                
+
             if "ControllerSimulationPandaPower Parameters" in typ:
                 # Extract user email for logging
                 user_email = in_data[x].get('user_email', 'unknown@user.com')
-                
+
                 # Extract controller simulation parameters
                 controller_params = {
                     'voltage_control': in_data[x].get('voltage_control', False),
@@ -1380,20 +1380,20 @@ def simulation():
                     'calculate_voltage_angles': in_data[x].get('calculate_voltage_angles', 'auto'),
                     'init': in_data[x].get('init', 'dc')
                 }
-                
+
                 # Create network
                 net = pp.create_empty_network(f_hz=controller_params['frequency'])
                 Busbars = pandapower_electrisim.create_busbars(in_data, net)
                 pandapower_electrisim.create_other_elements(in_data, net, x, Busbars)
-                
+
                 # Run controller simulation
                 response = pandapower_electrisim.controller_simulation(net, controller_params)
                 return jsonify(response)
-                
+
             if "TimeSeriesSimulationPandaPower Parameters" in typ:
                 # Extract user email for logging
                 user_email = in_data[x].get('user_email', 'unknown@user.com')
-                
+
                 # Extract time series simulation parameters
                 timeseries_params = {
                     'time_steps': int(in_data[x].get('time_steps', 24)),
@@ -1406,19 +1406,19 @@ def simulation():
                     'calculate_voltage_angles': in_data[x].get('calculate_voltage_angles', 'auto'),
                     'init': in_data[x].get('init') or in_data[x].get('initialization') or 'auto',
                 }
-                
+
                 # Create network
                 net = pp.create_empty_network(f_hz=timeseries_params['frequency'])
                 Busbars = pandapower_electrisim.create_busbars(in_data, net)
                 pandapower_electrisim.create_other_elements(in_data, net, x, Busbars)
-                
+
                 # Run time series simulation
                 response = pandapower_electrisim.time_series_simulation(net, timeseries_params)
                 return jsonify(response)
-                 
+
         #print(net.bus)
         #print(net.shunt)
-#print(net.ext_grid)    
+#print(net.ext_grid)
 #print(net.line))
 
 # If no simulation type matches, return error
@@ -1439,13 +1439,13 @@ def simulation():
                 'so it loads GridCodeVqPandaPower.'
             )
         })
-    
+
     except ValueError as ve:
         # Handle validation errors (like missing bus connections)
         error_message = str(ve)
         print(f"Validation Error: {error_message}")
         return jsonify({'error': error_message}), 400
-    
+
     except Exception as e:
         # Handle other unexpected errors
         error_message = (
@@ -1455,7 +1455,7 @@ def simulation():
         print(f"Unexpected Error: {error_message}")
         import traceback
         traceback.print_exc()
-        return jsonify({'error': error_message}), 500   
+        return jsonify({'error': error_message}), 500
 
 
 def pandapower_net_to_json(net):
@@ -2149,7 +2149,7 @@ def import_opendss():
             # Write the DSS content
             with os.fdopen(fd, 'w', encoding='utf-8') as f:
                 f.write(dss_text_to_use)
-            
+
             # Now load it in OpenDSS
             dss.Text.Command("Clear")
             dss.Text.Command(f"Redirect \"{temp_path}\"")
@@ -2325,15 +2325,15 @@ def import_opendss():
                             except (TypeError, ValueError, SyntaxError):
                                 pass
                             vk_percent = math.sqrt(xhl ** 2 + vkr ** 2)
-                            
+
                             try:
                                 hv_idx = bus_names.index(hv_bus)
                                 lv_idx = bus_names.index(lv_bus)
                             except ValueError:
                                 continue
-                            
+
                             vector_group = _opendss_vecgrp_to_iec(tname)
-                            
+
                             # [name, std_type, hv_bus, lv_bus, sn_mva, vn_hv_kv, vn_lv_kv, vk_percent, vkr_percent, pfe_kw, i0_percent, shift_degree, ..., vector_group]
                             trafo_row = [
                                 tname, "", hv_idx, lv_idx, sn_mva, hv_kv, lv_kv,
@@ -2373,12 +2373,12 @@ def import_opendss():
                         dss.Loads.Name(lname)
                         kw = dss.Loads.kW()
                         kvar = dss.Loads.kvar()
-                        
+
                         try:
                             bus_idx = bus_names.index(bus)
                         except ValueError:
                             continue
-                        
+
                         # Harmonic parameters
                         try:
                             spec_name = (dss.Loads.Spectrum() or 'defaultload').strip() or 'defaultload'
@@ -2412,7 +2412,7 @@ def import_opendss():
                                 conn_load = str(cv).strip().lower()
                         except (TypeError, AttributeError):
                             pass
-                        
+
                         if spec_lower in _SPECTRUM_TEMPLATES:
                             spectrum = 'Linear' if spec_lower == 'linear' else spec_lower
                             spectrum_csv = ''
@@ -2422,7 +2422,7 @@ def import_opendss():
                         else:
                             spectrum = 'custom'
                             spectrum_csv = _spectrum_cache.get(spec_lower, '')
-                        
+
                         # [name, bus, p_mw, q_mvar, const_z, const_i, sn_mva, scaling, type, spectrum, spectrum_csv, pctSeriesRL, puXharm, XRharm, conn]
                         load_row = [
                             lname, bus_idx, kw/1000.0, kvar/1000.0, 0.0, 0.0, None, 1.0, "wye",
@@ -2486,7 +2486,7 @@ def import_opendss():
                                     pass
                         except (TypeError, ValueError, AttributeError):
                             pass
-                        
+
                         # First Vsource is typically the external grid (slack bus)
                         if idx == 0:
                             ext_grid_row = [
@@ -2526,11 +2526,11 @@ def import_opendss():
                     if len(bus_names_reactor) >= 2:
                         from_bus = bus_names_reactor[0].split('.')[0]
                         to_bus = bus_names_reactor[1].split('.')[0]
-                        
+
                         dss.Reactors.Name(rname)
                         r_ohm = dss.Reactors.R()
                         x_ohm = dss.Reactors.X()
-                        
+
                         try:
                             from_idx = bus_names.index(from_bus)
                             to_idx = bus_names.index(to_bus)
@@ -2538,18 +2538,18 @@ def import_opendss():
                         except ValueError as ve:
                             print(f"  WARNING: Skipping reactor {rname}, bus not found: {ve}")
                             continue
-                        
+
                         # Convert R and X from Ohms to per-unit
                         # Z_base = V_base^2 / S_base (V_base in kV, S_base in MVA)
                         vn_kv = float(buses[from_idx][1]) if buses[from_idx][1] else 1.0
                         z_base = (vn_kv ** 2) / base_mva if vn_kv > 0 else 1.0
                         r_pu = float(r_ohm) / z_base
                         x_pu = float(x_ohm) / z_base
-                        
+
                         # [name, from_bus, to_bus, rft_pu, xft_pu, rtf_pu, xtf_pu, sn_mva, in_service]
                         impedance_row = [rname, from_idx, to_idx, r_pu, x_pu, r_pu, x_pu, base_mva, True]
                         impedances.append(impedance_row)
-                
+
                 print(f"Total impedances extracted: {len(impedances)}")
 
             # Capacitors
@@ -2563,12 +2563,12 @@ def import_opendss():
                         bus = bus_names_cap[0].split('.')[0]
                         dss.Capacitors.Name(cname)
                         kvar_val = dss.Capacitors.kvar()
-                        
+
                         try:
                             bus_idx = bus_names.index(bus)
                         except ValueError:
                             continue
-                        
+
                         # [bus, name, q_mvar, p_mw, vn_kv, step, max_step, in_service]
                         shunt_row = [bus_idx, cname, kvar_val/1000.0, 0.0, 1.0, 1, 1, True]
                         shunts.append(shunt_row)
@@ -2946,14 +2946,14 @@ def import_opendss():
         print(f"Error in import_opendss: {error_details}")
         return jsonify({'error': str(e), 'details': error_details}), 400
 
-#DLA PRODUKCJI USUWAJ PONIŻSZE WERSJE        
+#DLA PRODUKCJI USUWAJ PONIŻSZE WERSJE
 if __name__ == '__main__':
     # Get port from environment variable (Railway sets this automatically)
     port = int(os.getenv('PORT', 5000))
-    
+
     # Check if running in production
     is_production = os.getenv('RAILWAY_ENVIRONMENT') or os.getenv('FLASK_ENV') == 'production'
-    
+
     if is_production:
         # Production mode
         app.run(host='0.0.0.0', port=port, debug=False)

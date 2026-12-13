@@ -1361,7 +1361,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
     """Generate Python code to recreate the pandapower network (load flow or short circuit)."""
     lines = []
     is_sc = study == 'shortcircuit'
-    
+
     # Add header
     lines.append("# Pandapower Network Model")
     lines.append("# Auto-generated code to recreate the network")
@@ -1381,13 +1381,13 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
     if is_sc:
         lines.append("import pandapower.shortcircuit as sc")
     lines.append("")
-    
+
     # Get frequency from network
     frequency = net.f_hz
     lines.append(f"# Create empty network with {frequency} Hz")
     lines.append(f"net = pp.create_empty_network(f_hz={frequency})")
     lines.append("")
-    
+
     # Create buses
     lines.append("# Create buses")
     for idx, row in net.bus.iterrows():
@@ -1395,7 +1395,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
         vn_kv = row['vn_kv']
         lines.append(f"bus_{idx} = pp.create_bus(net, vn_kv={vn_kv}, name={_py_str(name)})")
     lines.append("")
-    
+
     # Create external grids
     if not net.ext_grid.empty:
         lines.append("# Create external grids")
@@ -1412,7 +1412,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                 f"name={_py_str(name)}{sc_kwargs})"
             )
         lines.append("")
-    
+
     # Create lines
     if not net.line.empty:
         lines.append("# Create lines")
@@ -1420,7 +1420,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             from_bus = row['from_bus']
             to_bus = row['to_bus']
             name = row['name'] if 'name' in row else f"Line_{idx}"
-            
+
             # Get all line parameters for create_line_from_parameters
             line_id = row.get('id', name)  # Use name as fallback if id not stored
             r_ohm_per_km = row.get('r_ohm_per_km', 0.122)
@@ -1430,7 +1430,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             max_i_ka = row.get('max_i_ka', 1.0)
             line_type = row.get('type', 'ol')
             length_km = row['length_km']
-            
+
             # Get optional parameters if they exist
             parallel = row.get('parallel', 1)
             df = row.get('df', 1.0)
@@ -1450,7 +1450,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                         f"type={_py_str(line_type)}, parallel={parallel}, df={df}{extra}, name={_py_str(name)})")
             lines.append(line_code)
         lines.append("")
-    
+
     # Create transformers
     if not net.trafo.empty:
         lines.append("# Create transformers (2-winding)")
@@ -1458,10 +1458,10 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             hv_bus = row['hv_bus']
             lv_bus = row['lv_bus']
             name = row['name'] if 'name' in row else f"Trafo_{idx}"
-            
+
             # Get transformer ID
             trafo_id = row.get('id', name)
-            
+
             # Get all transformer parameters for create_transformer_from_parameters
             sn_mva = row.get('sn_mva', 1.0)
             vn_hv_kv = row.get('vn_hv_kv', 110.0)
@@ -1470,7 +1470,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             vkr_percent = row.get('vkr_percent', 1.0)
             pfe_kw = row.get('pfe_kw', 0.0)
             i0_percent = row.get('i0_percent', 0.0)
-            
+
             # Get optional parameters
             parallel = row.get('parallel', 1)
             shift_degree = row.get('shift_degree', 0.0)
@@ -1482,17 +1482,17 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             tap_step_percent = row.get('tap_step_percent', 0.0)
             tap_step_degree = row.get('tap_step_degree', 0.0)
             vector_group = row.get('vector_group', 'Dyn')
-            
+
             # Get zero sequence parameters if available
             vk0_percent = row.get('vk0_percent', vk_percent)
             vkr0_percent = row.get('vkr0_percent', vkr_percent)
             mag0_percent = row.get('mag0_percent', 0.0)
             mag0_rx = row.get('mag0_rx', 0.0)
             si0_hv_partial = row.get('si0_hv_partial', 0.0)
-            
+
             # Get tap_changer_type (pandapower 3.0+)
             tap_changer_type = row.get('tap_changer_type', 'Ratio')
-            
+
             # Build the create_transformer_from_parameters call
             lines.append(f"# Transformer ID: {trafo_id}")
             trafo_code = (f"pp.create_transformer_from_parameters(net, hv_bus=bus_{hv_bus}, lv_bus=bus_{lv_bus}, "
@@ -1510,7 +1510,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                          f"si0_hv_partial={si0_hv_partial}{_export_out_of_service(row)}, name={_py_str(name)})")
             lines.append(trafo_code)
         lines.append("")
-    
+
     # Create three-winding transformers
     if hasattr(net, 'trafo3w') and not net.trafo3w.empty:
         lines.append("# Create transformers (3-winding)")
@@ -1519,10 +1519,10 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             mv_bus = row['mv_bus']
             lv_bus = row['lv_bus']
             name = row['name'] if 'name' in row else f"Trafo3W_{idx}"
-            
+
             # Get transformer ID
             trafo3w_id = row.get('id', name)
-            
+
             # Get all 3-winding transformer parameters
             sn_hv_mva = row.get('sn_hv_mva', 1.0)
             sn_mv_mva = row.get('sn_mv_mva', 1.0)
@@ -1538,7 +1538,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             vkr_lv_percent = row.get('vkr_lv_percent', 0.5)
             pfe_kw = row.get('pfe_kw', 0.0)
             i0_percent = row.get('i0_percent', 0.0)
-            
+
             # Get optional parameters
             shift_mv_degree = row.get('shift_mv_degree', 0.0)
             shift_lv_degree = row.get('shift_lv_degree', 0.0)
@@ -1550,7 +1550,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             tap_step_percent = row.get('tap_step_percent', 0.0)
             tap_step_degree = row.get('tap_step_degree', 0.0)
             vector_group = row.get('vector_group', 'YNyn')
-            
+
             # Get zero sequence parameters if available
             vk0_hv_percent = row.get('vk0_hv_percent', vk_hv_percent)
             vk0_mv_percent = row.get('vk0_mv_percent', vk_mv_percent)
@@ -1558,10 +1558,10 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             vkr0_hv_percent = row.get('vkr0_hv_percent', vkr_hv_percent)
             vkr0_mv_percent = row.get('vkr0_mv_percent', vkr_mv_percent)
             vkr0_lv_percent = row.get('vkr0_lv_percent', vkr_lv_percent)
-            
+
             # Get tap_changer_type (pandapower 3.0+)
             tap_changer_type_3w = row.get('tap_changer_type', 'Ratio')
-            
+
             # Build the create_transformer3w_from_parameters call
             lines.append(f"# Three-Winding Transformer ID: {trafo3w_id}")
             trafo3w_code = (f"pp.create_transformer3w_from_parameters(net, "
@@ -1580,7 +1580,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                            f"{_export_out_of_service(row)}, name={_py_str(name)})")
             lines.append(trafo3w_code)
         lines.append("")
-    
+
     # Create loads
     if not net.load.empty:
         lines.append("# Create loads")
@@ -1592,7 +1592,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             lines.append(f"pp.create_load(net, bus=bus_{bus}, p_mw={p_mw}, q_mvar={q_mvar}, name={_py_str(name)}"
                          f"{_export_out_of_service(row)})")
         lines.append("")
-    
+
     # Create static generators
     if not net.sgen.empty:
         lines.append("# Create static generators")
@@ -1635,7 +1635,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                 f"{sn_part}{scale_part}{type_part}{async_part}{_export_out_of_service(row)})"
             )
         lines.append("")
-    
+
     # Create generators
     if not net.gen.empty:
         lines.append("# Create generators")
@@ -1674,7 +1674,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                     pass
             lines.append(f"pp.create_gen(net, bus=bus_{bus}, p_mw={p_mw}, vm_pu={vm_pu}, name={_py_str(name)}{extra})")
         lines.append("")
-    
+
     # Create shunts
     if not net.shunt.empty:
         lines.append("# Create shunts")
@@ -1686,7 +1686,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             lines.append(f"pp.create_shunt(net, bus=bus_{bus}, q_mvar={q_mvar}, p_mw={p_mw}, name={_py_str(name)}"
                          f"{_export_out_of_service(row)})")
         lines.append("")
-    
+
     # Create storage elements
     if hasattr(net, 'storage') and not net.storage.empty:
         lines.append("# Create storage elements")
@@ -1707,7 +1707,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             min_p_mw = row.get('min_p_mw')
             max_q_mvar = row.get('max_q_mvar')
             min_q_mvar = row.get('min_q_mvar')
-            
+
             # Build the create_storage call with all parameters
             storage_code = (f"pp.create_storage(net, bus=bus_{bus}, name={_py_str(name)}, "
                           f"p_mw={p_mw}, q_mvar={q_mvar}, sn_mva={sn_mva}, "
@@ -1726,7 +1726,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             storage_code += ")"
             lines.append(storage_code)
         lines.append("")
-    
+
     # Create DC buses
     if hasattr(net, 'bus_dc') and not net.bus_dc.empty:
         lines.append("# Create DC buses")
@@ -1736,7 +1736,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             in_service = row.get('in_service', True)
             lines.append(f"bus_dc_{idx} = pp.create_dc_bus(net, vn_kv={vn_kv}, name={_py_str(name)}, in_service={in_service})")
         lines.append("")
-    
+
     # Create asymmetric static generators
     if hasattr(net, 'asymmetric_sgen') and not net.asymmetric_sgen.empty:
         lines.append("# Create asymmetric static generators")
@@ -1758,7 +1758,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                         f"q_a_mvar={q_a_mvar}, q_b_mvar={q_b_mvar}, q_c_mvar={q_c_mvar}, "
                         f"sn_mva={sn_mva}, scaling={scaling}, type={_py_str(sgen_type)}, in_service={in_service})")
         lines.append("")
-    
+
     # Create asymmetric loads
     if hasattr(net, 'asymmetric_load') and not net.asymmetric_load.empty:
         lines.append("# Create asymmetric loads")
@@ -1780,7 +1780,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                         f"q_a_mvar={q_a_mvar}, q_b_mvar={q_b_mvar}, q_c_mvar={q_c_mvar}, "
                         f"sn_mva={sn_mva}, scaling={scaling}, type={_py_str(load_type)}, in_service={in_service})")
         lines.append("")
-    
+
     # Create impedance elements
     if hasattr(net, 'impedance') and not net.impedance.empty:
         lines.append("# Create impedance elements")
@@ -1795,7 +1795,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             lines.append(f"pp.create_impedance(net, from_bus=bus_{from_bus}, to_bus=bus_{to_bus}, "
                         f"name={_py_str(name)}, rft_pu={rft_pu}, xft_pu={xft_pu}, sn_mva={sn_mva}, in_service={in_service})")
         lines.append("")
-    
+
     # Create ward elements
     if hasattr(net, 'ward') and not net.ward.empty:
         lines.append("# Create ward elements")
@@ -1810,7 +1810,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             lines.append(f"pp.create_ward(net, bus=bus_{bus}, name={_py_str(name)}, "
                         f"ps_mw={ps_mw}, qs_mvar={qs_mvar}, pz_mw={pz_mw}, qz_mvar={qz_mvar}, in_service={in_service})")
         lines.append("")
-    
+
     # Create extended ward elements
     if hasattr(net, 'xward') and not net.xward.empty:
         lines.append("# Create extended ward elements")
@@ -1829,7 +1829,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                         f"ps_mw={ps_mw}, qs_mvar={qs_mvar}, pz_mw={pz_mw}, qz_mvar={qz_mvar}, "
                         f"r_ohm={r_ohm}, x_ohm={x_ohm}, vm_pu={vm_pu}, in_service={in_service})")
         lines.append("")
-    
+
     # Create motor elements
     if hasattr(net, 'motor') and not net.motor.empty:
         lines.append("# Create motor elements")
@@ -1853,7 +1853,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                         f"{lrc_param}, rx={rx}, vn_kv={vn_kv}, efficiency_percent={efficiency_percent}, "
                         f"loading_percent={loading_percent}, scaling={scaling}, in_service={in_service})")
         lines.append("")
-    
+
     # Create SVC elements
     if hasattr(net, 'svc') and not net.svc.empty:
         lines.append("# Create SVC (Static Var Compensator) elements")
@@ -1873,7 +1873,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                         f"thyristor_firing_angle_degree={thyristor_firing_angle_degree}, controllable={controllable}, "
                         f"min_angle_degree={min_angle_degree}, max_angle_degree={max_angle_degree}, in_service={in_service})")
         lines.append("")
-    
+
     # Create TCSC elements
     if hasattr(net, 'tcsc') and not net.tcsc.empty:
         lines.append("# Create TCSC (Thyristor-Controlled Series Capacitor) elements")
@@ -1894,7 +1894,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                         f"thyristor_firing_angle_degree={thyristor_firing_angle_degree}, controllable={controllable}, "
                         f"min_angle_degree={min_angle_degree}, max_angle_degree={max_angle_degree}, in_service={in_service})")
         lines.append("")
-    
+
     # Create SSC elements
     if hasattr(net, 'ssc') and not net.ssc.empty:
         lines.append("# Create SSC (Static Synchronous Compensator) elements")
@@ -1943,7 +1943,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                          f"min_q_mvar={q_min}, max_q_mvar={q_max}, name={_py_str(str(name) + ' (STATCOM equivalent)')}, "
                          f"in_service={in_service})")
         lines.append("")
-    
+
     # Create load DC elements
     if hasattr(net, 'load_dc') and not net.load_dc.empty:
         lines.append("# Create DC load elements")
@@ -1954,7 +1954,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             in_service = row.get('in_service', True)
             lines.append(f"pp.create_load_dc(net, bus=bus_{bus}, name={_py_str(name)}, p_mw={p_mw}, in_service={in_service})")
         lines.append("")
-    
+
     # Create source DC elements
     if hasattr(net, 'source_dc') and not net.source_dc.empty:
         lines.append("# Create DC source elements")
@@ -1965,7 +1965,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             in_service = row.get('in_service', True)
             lines.append(f"pp.create_source_dc(net, bus=bus_{bus}, name={_py_str(name)}, vm_pu={vm_pu}, in_service={in_service})")
         lines.append("")
-    
+
     # Create switch elements (no in_service - Switch is always in service)
     if hasattr(net, 'switch') and not net.switch.empty:
         lines.append("# Create switch elements")
@@ -1981,7 +1981,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             lines.append(f"pp.create_switch(net, bus=bus_{bus}, element={element}, et={_py_str(et)}, name={_py_str(name)}, "
                         f"closed={closed}, type={_py_str(switch_type)}, z_ohm={z_ohm}, in_ka={in_ka})")
         lines.append("")
-    
+
     # Create VSC elements
     if hasattr(net, 'vsc') and not net.vsc.empty:
         lines.append("# Create VSC (Voltage Source Converter) elements")
@@ -2000,7 +2000,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
             lines.append(f"pp.create_vsc(net, bus=bus_{bus}, bus_dc={bus_dc_var}, name={_py_str(name)}, "
                         f"p_mw={p_mw}, vm_pu={vm_pu}, sn_mva={sn_mva}, rx={rx}, max_ik_ka={max_ik_ka}, in_service={in_service})")
         lines.append("")
-    
+
     # Create B2B VSC elements
     if hasattr(net, 'b2b_vsc') and not net.b2b_vsc.empty:
         lines.append("# Create B2B VSC (Back-to-Back Voltage Source Converter) elements")
@@ -2019,7 +2019,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                         f"p_mw={p_mw}, vm1_pu={vm1_pu}, vm2_pu={vm2_pu}, sn_mva={sn_mva}, "
                         f"rx={rx}, max_ik_ka={max_ik_ka}, in_service={in_service})")
         lines.append("")
-    
+
     # Create DC line elements
     if hasattr(net, 'dcline') and not net.dcline.empty:
         lines.append("# Create DC line elements")
@@ -2037,7 +2037,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
                         f"p_mw={p_mw}, loss_percent={loss_percent}, loss_mw={loss_mw}, "
                         f"vm_from_pu={vm_from_pu}, vm_to_pu={vm_to_pu}, in_service={in_service})")
         lines.append("")
-    
+
     # Electrisim Q capability + initial Q (before controllers)
     _append_electrisim_sgen_setup_python(lines, net)
 
@@ -2169,7 +2169,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
     run_kwargs.extend(ls_export_bits)
     lines.append(f"pp.runpp(net, {', '.join(run_kwargs)})")
     lines.append("")
-    
+
     # Add results printing
     lines.append("# Print results")
     lines.append("print('\\nBus Results:')")
@@ -2179,7 +2179,7 @@ def generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_
     lines.append("if hasattr(net, 'controller') and net.controller is not None and not net.controller.empty:")
     lines.append("    print('\\nControllers:')")
     lines.append("    print(net.controller)")
-    
+
     return '\n'.join(lines)
 
 
@@ -2271,10 +2271,10 @@ def create_busbars(in_data, net):
     Busbars = {}
     # Store user-friendly names mapping for later use
     net.user_friendly_names = {}
-    
+
     # Create a separate dictionary for DC buses
     DcBuses = {}
-    
+
     # Check if DC bus functionality is available in this pandapower version
     has_dc_bus_support = hasattr(pp, 'create_bus_dc')
     if not has_dc_bus_support:
@@ -2282,7 +2282,7 @@ def create_busbars(in_data, net):
         print("   DC Bus, VSC, and B2B VSC elements will be skipped.")
         print("   You can still use 'DC Line' which connects two AC buses directly.")
         print("   Upgrade to pandapower 3.1+ for full DC grid support.")
-    
+
     for x in in_data:
         if not isinstance(in_data[x], dict) or not isinstance(in_data[x].get('typ'), str):
             continue
@@ -2292,15 +2292,15 @@ def create_busbars(in_data, net):
                 user_friendly_name = in_data[x].get('userFriendlyName', in_data[x].get('name', 'Unknown'))
                 print(f"   Skipping DC Bus '{user_friendly_name}' - DC bus not supported in pandapower {pp.__version__}")
                 continue
-                
+
             dc_bus_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', dc_bus_name)
-            
+
             # Get in_service parameter (default to True if not specified)
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            
+
             dc_vn_kv = safe_float(in_data[x].get('vn_kv', 0.0), 0.0)
             if not dc_vn_kv or dc_vn_kv <= 0:
                 raise ValueError(
@@ -2315,18 +2315,18 @@ def create_busbars(in_data, net):
             if in_data[x].get('id') is not None:
                 dc_kw['id'] = in_data[x]['id']
             DcBuses[dc_bus_name] = pp.create_bus_dc(net, **dc_kw)
-            
+
             # Store the user-friendly name mapping
             net.user_friendly_names[dc_bus_name] = user_friendly_name
         elif "Bus" in in_data[x]['typ']:
             bus_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', bus_name)
-            
+
             # Get in_service parameter (default to True if not specified)
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            
+
             bus_kw = dict(
                 name=bus_name,
                 id=in_data[x]['id'],
@@ -2351,16 +2351,16 @@ def create_busbars(in_data, net):
             _ufn_b = in_data[x].get('userFriendlyName')
             if _ufn_b not in (None, '') and str(_ufn_b) != str(bus_name):
                 Busbars[str(_ufn_b)] = bus_idx
-            
+
             # Store the user-friendly name mapping
             net.user_friendly_names[bus_name] = user_friendly_name
-    
+
     # Store DC buses in Busbars dict for compatibility
     Busbars.update(DcBuses)
-    
+
     # Store DC bus names in net object for later use (to distinguish DC vs AC buses)
     net.dc_bus_names = set(DcBuses.keys())
-    
+
     return Busbars
 
 
@@ -4153,25 +4153,25 @@ def create_other_elements(in_data,net,x, Busbars):
     _ordered_keys = sorted(_payload_keys, key=_creation_order_key)
 
     for name,value in Busbars.items():
-        globals()[name] = value    
-       
+        globals()[name] = value
+
     for x in _ordered_keys:
         if not isinstance(in_data[x], dict) or not isinstance(in_data[x].get('typ'), str):
             continue
         # Study settings are not elements ("MotorStartingPandaPower Parameters" starts with "Motor").
         if in_data[x]['typ'].endswith(' Parameters'):
             continue
-      
+
         #eval - rozwiazuje problem z wartosciami NaN
         if (in_data[x]['typ'].startswith("Line")):
             try:
                 # Lines have busFrom and busTo fields directly
                 bus_from = in_data[x].get('busFrom')
-                bus_to = in_data[x].get('busTo')                
-             
+                bus_to = in_data[x].get('busTo')
+
                 from_bus_idx = Busbars.get(bus_from)
                 to_bus_idx = Busbars.get(bus_to)
-                
+
                 if from_bus_idx is None:
                     element_name = in_data[x].get('userFriendlyName', in_data[x].get('name', 'Unknown'))
                     raise ValueError(
@@ -4192,8 +4192,8 @@ def create_other_elements(in_data,net,x, Busbars):
                         f"2. The line is properly connected to these Bus elements\n"
                         f"3. Lines must connect two Bus elements (from_bus and to_bus)"
                     )
-                    
-         
+
+
             except Exception as e:
                 # Keep the study running without this line, but say so: a line that is not
                 # attached at both ends used to vanish from the results without a word.
@@ -4204,7 +4204,7 @@ def create_other_elements(in_data,net,x, Busbars):
                     f"Line '{line_label}' is not connected to a bus at both ends and was left out of the study."
                 )
                 continue
-                
+
             line_label = in_data[x].get('userFriendlyName') or in_data[x].get('name') or x
 
             # A Line drawn between two DC buses. Bus and DC Bus are numbered separately, so it
@@ -4271,7 +4271,7 @@ def create_other_elements(in_data,net,x, Busbars):
 
             # Handle optional parameters - include if they have valid values
             optional_params = ['parallel', 'df']
-            
+
             for param in optional_params:
                 value = in_data[x].get(param)
                 if value is not None and value not in ('None', '', 'null'):
@@ -4300,12 +4300,12 @@ def create_other_elements(in_data,net,x, Busbars):
                     line_params["r0_ohm_per_km"] = float(in_data[x]['r0_ohm_per_km'])
                 else:
                     line_params["r0_ohm_per_km"] = 1.0  # Default as float
-                    
+
                 if 'x0_ohm_per_km' in in_data[x] and in_data[x]['x0_ohm_per_km'] is not None:
                     line_params["x0_ohm_per_km"] = float(in_data[x]['x0_ohm_per_km'])
                 else:
                     line_params["x0_ohm_per_km"] = 1.0  # Default as float
-                    
+
                 if 'c0_nf_per_km' in in_data[x] and in_data[x]['c0_nf_per_km'] is not None:
                     line_params["c0_nf_per_km"] = float(in_data[x]['c0_nf_per_km'])
                 else:
@@ -4340,27 +4340,27 @@ def create_other_elements(in_data,net,x, Busbars):
             _ufn_ln = in_data[x].get('userFriendlyName')
             if _ufn_ln not in (None, '') and str(_ufn_ln) != str(in_data[x]['name']):
                 LinesDict[str(_ufn_ln)] = line_idx
-            
+
             # Store user-friendly name for line
             line_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', line_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
-            net.user_friendly_names[line_name] = user_friendly_name  
-            
-            
-            #pp.create_line_from_parameters(net,  from_bus=eval(in_data[x]['busFrom']), to_bus=eval(in_data[x]['busTo']), name=in_data[x]['name'], id=in_data[x]['id'], r_ohm_per_km=in_data[x]['r_ohm_per_km'], x_ohm_per_km=in_data[x]['x_ohm_per_km'], c_nf_per_km= in_data[x]['c_nf_per_km'], g_us_per_km= in_data[x]['g_us_per_km'], 
+            net.user_friendly_names[line_name] = user_friendly_name
+
+
+            #pp.create_line_from_parameters(net,  from_bus=eval(in_data[x]['busFrom']), to_bus=eval(in_data[x]['busTo']), name=in_data[x]['name'], id=in_data[x]['id'], r_ohm_per_km=in_data[x]['r_ohm_per_km'], x_ohm_per_km=in_data[x]['x_ohm_per_km'], c_nf_per_km= in_data[x]['c_nf_per_km'], g_us_per_km= in_data[x]['g_us_per_km'],
             #                               r0_ohm_per_km=1, x0_ohm_per_km=1, c0_nf_per_km=0, endtemp_degree=in_data[x]['endtemp_degree'],
             #                               max_i_ka= in_data[x]['max_i_ka'],type= in_data[x]['type'], length_km=in_data[x]['length_km'], parallel=in_data[x]['parallel'], df=in_data[x]['df'])
             #w specyfikacji zapisano, że poniższe parametry są typu nan. Wartosci składowych zerowych mogą być wprowadzone przez funkcję create line.
             #r0_ohm_per_km= in_data[x]['r0_ohm_per_km'], x0_ohm_per_km= in_data[x]['x0_ohm_per_km'], c0_nf_per_km= in_data[x]['c0_nf_per_km'], max_loading_percent=in_data[x]['max_loading_percent'], endtemp_degree=in_data[x]['endtemp_degree'],
-        
+
         if (in_data[x]['typ'].startswith("External Grid") or in_data[x]['typ'].startswith("ExternalGrid")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
                 element_name = in_data[x].get('userFriendlyName', in_data[x].get('name', 'Unknown'))
                 bus_name = in_data[x]['bus']
-                
+
                 # Check if bus is None (not connected) or references non-existent bus
                 if bus_name is None:
                     raise ValueError(
@@ -4387,11 +4387,11 @@ def create_other_elements(in_data,net,x, Busbars):
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            
+
             # Validate and auto-correct vm_pu for external grid
             ext_grid_vm_pu = safe_float(in_data[x]['vm_pu'])
             bus_vn_kv = net.bus.loc[bus_idx, 'vn_kv'] if bus_idx is not None else None
-            
+
             if ext_grid_vm_pu == 0:
                 ext_grid_vm_pu = 1.0
                 print(f"WARNING: External Grid '{in_data[x].get('userFriendlyName', in_data[x]['name'])}' had vm_pu=0, auto-corrected to 1.0 p.u.")
@@ -4412,7 +4412,7 @@ def create_other_elements(in_data,net,x, Busbars):
                     f"The bus nominal voltage ({bus_vn_kv} kV) is used as the base."
                 )
                 ext_grid_vm_pu = corrected_vm_pu
-            
+
             ext_grid_kw = dict(
                 vm_pu=ext_grid_vm_pu,
                 va_degree=safe_float(in_data[x]['va_degree']),
@@ -4470,20 +4470,20 @@ def create_other_elements(in_data,net,x, Busbars):
                 id=in_data[x]['id'],
                 **ext_grid_kw
             )
-            
+
             # Store user-friendly name for external grid
             ext_grid_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', ext_grid_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[ext_grid_name] = user_friendly_name
-       
+
         if (in_data[x]['typ'].startswith("Generator")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
                 element_name = in_data[x].get('userFriendlyName', in_data[x].get('name', 'Unknown'))
                 bus_name = in_data[x]['bus']
-                
+
                 # Check if bus is None (not connected) or references non-existent bus
                 if bus_name is None:
                     raise ValueError(
@@ -4503,21 +4503,21 @@ def create_other_elements(in_data,net,x, Busbars):
                         f"2. The Generator is connected to this Bus element with a connection line\n"
                         f"3. All electrical elements must be properly connected to Bus elements"
                     )
-    
+
             # Get in_service parameter (default to True if not specified)
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            
+
             # Get slack parameter (default to False if not specified)
             slack = False
             if 'slack' in in_data[x]:
                 slack = bool(in_data[x]['slack']) if isinstance(in_data[x]['slack'], bool) else (str(in_data[x]['slack']).lower() == 'true')
-            
+
             # Validate and auto-correct vm_pu for generator
             gen_vm_pu = safe_float(in_data[x]['vm_pu'])
             gen_bus_vn_kv = net.bus.loc[bus_idx, 'vn_kv'] if bus_idx is not None else None
-            
+
             if gen_vm_pu == 0:
                 gen_vm_pu = 1.0
                 print(f"WARNING: Generator '{in_data[x].get('userFriendlyName', in_data[x]['name'])}' had vm_pu=0, auto-corrected to 1.0 p.u.")
@@ -4546,7 +4546,7 @@ def create_other_elements(in_data,net,x, Busbars):
                     f"A very low value will cause the generator to try to regulate bus voltage to near zero, "
                     f"leading to unrealistic results."
                 )
-            
+
             gen_kw = dict(
                 bus=bus_idx,
                 name=in_data[x]['name'],
@@ -4606,14 +4606,14 @@ def create_other_elements(in_data,net,x, Busbars):
                 if 'ansi_machine_type' not in net.gen.columns:
                     net.gen['ansi_machine_type'] = 'turbo'
                 net.gen.at[gen_idx, 'ansi_machine_type'] = str(ansi_mt).strip().lower()
-            
+
             # Store user-friendly name for generator
             gen_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', gen_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[gen_name] = user_friendly_name
-        
+
         if _is_static_generator_like(in_data[x]['typ']):
             apply_wind_turbine_p_from_curve(in_data[x])
             bus_idx = Busbars.get(in_data[x]['bus'])
@@ -4621,7 +4621,7 @@ def create_other_elements(in_data,net,x, Busbars):
                 element_name = in_data[x].get('userFriendlyName', in_data[x].get('name', 'Unknown'))
                 bus_name = in_data[x]['bus']
                 _el_label = 'Wind Turbine' if str(in_data[x]['typ']).startswith('Wind Turbine') else 'Static Generator'
-                
+
                 # Check if bus is None (not connected) or references non-existent bus
                 if bus_name is None:
                     raise ValueError(
@@ -4641,12 +4641,12 @@ def create_other_elements(in_data,net,x, Busbars):
                         f"2. The {_el_label} is connected to this Bus element with a connection line\n"
                         f"3. All electrical elements must be properly connected to Bus elements"
                     )
-           
+
             # Get in_service parameter (default to True if not specified)
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            
+
             _sgen_opf = _electrisim_opf_optional_fields_from_payload(
                 in_data[x],
                 float_keys=('min_p_mw', 'max_p_mw', 'min_q_mvar', 'max_q_mvar'),
@@ -4657,14 +4657,14 @@ def create_other_elements(in_data,net,x, Busbars):
                            k=(k_dialog if k_dialog > 0 else float('nan')), rx=safe_float(in_data[x]['rx']), generator_type=in_data[x]['generator_type'], lrc_pu=safe_float(in_data[x]['lrc_pu']), max_ik_ka=safe_float(in_data[x]['max_ik_ka']), current_source=in_data[x]['current_source'], kappa = 1.5, in_service=in_service,
                            **_sgen_opf)
             attach_converter_sc_inputs(net, sgen_idx, in_data[x])
-            
+
             # Store user-friendly name for static generator
             sgen_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', sgen_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[sgen_name] = user_friendly_name
-        
+
         if (in_data[x]['typ'].startswith("Asymmetric Static Generator")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -4673,11 +4673,11 @@ def create_other_elements(in_data,net,x, Busbars):
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            pp.create_asymmetric_sgen(net, bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], p_a_mw=safe_float(in_data[x]['p_a_mw']), p_b_mw=safe_float(in_data[x]['p_b_mw']), p_c_mw=safe_float(in_data[x]['p_c_mw']), q_a_mvar=safe_float(in_data[x]['q_a_mvar']), q_b_mvar=safe_float(in_data[x]['q_b_mvar']), q_c_mvar=safe_float(in_data[x]['q_c_mvar']), sn_mva=safe_float(in_data[x]['sn_mva']), scaling=safe_float(in_data[x].get('scaling'), 1.0), type=in_data[x].get('type') or 'wye', in_service=in_service)   
+            pp.create_asymmetric_sgen(net, bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], p_a_mw=safe_float(in_data[x]['p_a_mw']), p_b_mw=safe_float(in_data[x]['p_b_mw']), p_c_mw=safe_float(in_data[x]['p_c_mw']), q_a_mvar=safe_float(in_data[x]['q_a_mvar']), q_b_mvar=safe_float(in_data[x]['q_b_mvar']), q_c_mvar=safe_float(in_data[x]['q_c_mvar']), sn_mva=safe_float(in_data[x]['sn_mva']), scaling=safe_float(in_data[x].get('scaling'), 1.0), type=in_data[x].get('type') or 'wye', in_service=in_service)
         #Zero sequence parameters** (Added through std_type For Three phase load flow) :
             #vk0_percent** - zero sequence relative short-circuit voltage
             #vkr0_percent** - real part of zero sequence relative short-circuit voltage
-            #mag0_percent** - ratio between magnetizing and short circuit impedance (zero sequence)                                
+            #mag0_percent** - ratio between magnetizing and short circuit impedance (zero sequence)
             #mag0_rx**  - zero sequence magnetizing r/x  ratio
             #si0_hv_partial** - zero sequence short circuit impedance  distribution in hv side
             #vk0_percent=in_data[x]['vk0_percent'], vkr0_percent=in_data[x]['vkr0_percent'], mag0_percent=in_data[x]['mag0_percent'], si0_hv_partial=in_data[x]['si0_hv_partial'],
@@ -4691,10 +4691,10 @@ def create_other_elements(in_data,net,x, Busbars):
             mag0_percent = safe_float(in_data[x].get('mag0_percent', None))
             mag0_rx = safe_float(in_data[x].get('mag0_rx', None))
             si0_hv_partial = safe_float(in_data[x].get('si0_hv_partial', None))
-            
+
             # Parse vector group to separate base group from phase shift
             vector_group, phase_shift_from_group = parse_vector_group(vector_group_raw)
-            
+
             # Get bus indices with error checking
             hv_bus_name = in_data[x].get('hv_bus')
             lv_bus_name = in_data[x].get('lv_bus')
@@ -4706,12 +4706,12 @@ def create_other_elements(in_data,net,x, Busbars):
                 )
             hv_bus_idx = Busbars.get(hv_bus_name)
             lv_bus_idx = Busbars.get(lv_bus_name)
-            
+
             if hv_bus_idx is None:
                 continue
             if lv_bus_idx is None:
                 continue
-            
+
             # Prepare parameters dict for transformer creation with proper type conversion
             # CRITICAL: tap_step_percent must be non-zero for tap control to work
             # If it's 0, all tap positions are identical (no voltage change)
@@ -4724,12 +4724,12 @@ def create_other_elements(in_data,net,x, Busbars):
                     tap_step_value = 1.5  # Standard default for distribution transformers
                 else:
                     tap_step_value = 0.0  # No tap control
-            
+
             # Get tap_changer_type (pandapower 3.0+): "Ratio", "Symmetrical", or "Ideal"
             tap_changer_type = in_data[x].get('tap_changer_type', 'Ratio')
             if tap_changer_type not in ['Ratio', 'Symmetrical', 'Ideal']:
                 tap_changer_type = 'Ratio'  # Default value
-            
+
             transformer_params = {
                 'hv_bus': hv_bus_idx,
                 'lv_bus': lv_bus_idx,
@@ -4753,13 +4753,13 @@ def create_other_elements(in_data,net,x, Busbars):
                 'tap_step_degree': safe_float(in_data[x].get('tap_step_degree', 0)),
                 'tap_changer_type': tap_changer_type  # pandapower 3.0+
             }
-            
+
             # Add optional parameters with proper defaults
             if vector_group is not None and vector_group != 'None' and vector_group != '':
                 transformer_params['vector_group'] = vector_group
             else:
                 transformer_params['vector_group'] = 'Dyn'  # Default vector group
-            
+
             # An entered 0 is a real zero-sequence voltage, not a missing value.
             # Fall back to the positive-sequence value only when the field was left empty.
             transformer_params['vk0_percent'] = (
@@ -4768,22 +4768,22 @@ def create_other_elements(in_data,net,x, Busbars):
             transformer_params['vkr0_percent'] = (
                 transformer_params['vkr_percent'] if vkr0_percent is None else vkr0_percent
             )
-            
+
             if mag0_percent is not None:
                 transformer_params['mag0_percent'] = mag0_percent
             else:
                 transformer_params['mag0_percent'] = 0.0  # Default zero sequence magnetizing current
-            
+
             if si0_hv_partial is not None:
                 transformer_params['si0_hv_partial'] = si0_hv_partial
             else:
                 transformer_params['si0_hv_partial'] = 0.0  # Default zero sequence partial current
-            
+
             if mag0_rx is not None:
                 transformer_params['mag0_rx'] = mag0_rx
             else:
                 transformer_params['mag0_rx'] = 0.0  # Default zero sequence magnetizing r/x ratio
-            
+
             # Add in_service parameter (default to True if not specified)
             if 'in_service' in in_data[x]:
                 transformer_params['in_service'] = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
@@ -4811,14 +4811,14 @@ def create_other_elements(in_data,net,x, Busbars):
             _ufn_tr = in_data[x].get('userFriendlyName')
             if _ufn_tr not in (None, '') and str(_ufn_tr) != str(in_data[x]['name']):
                 TrafoDict[str(_ufn_tr)] = trafo_idx
-            
+
             # Store user-friendly name for transformer
             trafo_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', trafo_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[trafo_name] = user_friendly_name
-            
+
             # Discrete Tap Control: collect (trafo_idx, control_side, vm_lower_pu, vm_upper_pu) for controllers
             discrete_tap = in_data[x].get('discrete_tap_control')
             if discrete_tap in (True, 'true', 'True', '1'):
@@ -4831,12 +4831,12 @@ def create_other_elements(in_data,net,x, Busbars):
                 if not hasattr(net, 'trafo_discrete_tap_controllers'):
                     net.trafo_discrete_tap_controllers = []
                 net.trafo_discrete_tap_controllers.append((trafo_idx, control_side, vm_lo, vm_hi))
-       
-        if (in_data[x]['typ'].startswith("Three Winding Transformer")):  
+
+        if (in_data[x]['typ'].startswith("Three Winding Transformer")):
             # Parse vector group to separate base group from phase shift
             vector_group_raw = in_data[x].get('vector_group', None)
             vector_group, phase_shift_from_group = parse_vector_group(vector_group_raw)
-            
+
             # Get bus indices with error checking
             hv_bus_name = in_data[x]['hv_bus']
             mv_bus_name = in_data[x]['mv_bus']
@@ -4844,19 +4844,19 @@ def create_other_elements(in_data,net,x, Busbars):
             hv_bus_idx = Busbars.get(hv_bus_name)
             mv_bus_idx = Busbars.get(mv_bus_name)
             lv_bus_idx = Busbars.get(lv_bus_name)
-            
+
             if hv_bus_idx is None:
                 continue
             if mv_bus_idx is None:
                 continue
             if lv_bus_idx is None:
                 continue
-            
+
             # Get tap_changer_type (pandapower 3.0+): "Ratio", "Symmetrical", or "Ideal"
             tap_changer_type_3w = in_data[x].get('tap_changer_type', 'Ratio')
             if tap_changer_type_3w not in ['Ratio', 'Symmetrical', 'Ideal']:
                 tap_changer_type_3w = 'Ratio'  # Default value
-            
+
             # Prepare optional parameters - only include if they are not None
             transformer_params = {
                 'hv_bus': hv_bus_idx,
@@ -4889,11 +4889,11 @@ def create_other_elements(in_data,net,x, Busbars):
                 'tap_pos': float(safe_int(in_data[x].get('tap_pos'), safe_int(in_data[x].get('tap_neutral'), 0))),
                 'tap_changer_type': tap_changer_type_3w  # pandapower 3.0+
             }
-            
+
             # Add optional parameters only if they are not None
-            optional_params = ['vector_group', 'vk0_hv_percent', 'vk0_mv_percent', 'vk0_lv_percent', 
+            optional_params = ['vector_group', 'vk0_hv_percent', 'vk0_mv_percent', 'vk0_lv_percent',
                              'vkr0_hv_percent', 'vkr0_mv_percent', 'vkr0_lv_percent']
-            
+
             for param in optional_params:
                 value = in_data[x].get(param)
                 if value is not None and value not in ('None', '', 'null'):
@@ -4901,7 +4901,7 @@ def create_other_elements(in_data,net,x, Busbars):
                         transformer_params[param] = vector_group  # Use parsed base group
                     else:
                         transformer_params[param] = safe_float(value)  # Convert to float
-            
+
             # Add in_service parameter (default to True if not specified)
             if 'in_service' in in_data[x]:
                 transformer_params['in_service'] = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
@@ -4911,7 +4911,7 @@ def create_other_elements(in_data,net,x, Busbars):
             _mlp_t3 = _electrisim_optional_max_loading_percent(in_data[x].get('max_loading_percent'))
             if _mlp_t3 is not None:
                 transformer_params['max_loading_percent'] = _mlp_t3
-            
+
             trafo3w_id = transformer_params.pop('id', None)
             trafo3w_idx = pp.create_transformer3w_from_parameters(net, **transformer_params)
             if trafo3w_id is not None:
@@ -4920,7 +4920,7 @@ def create_other_elements(in_data,net,x, Busbars):
             _ufn_t3 = in_data[x].get('userFriendlyName')
             if _ufn_t3 not in (None, '') and str(_ufn_t3) != str(in_data[x]['name']):
                 Trafo3wDict[str(_ufn_t3)] = trafo3w_idx
-            
+
             # Store user-friendly name for three-winding transformer
             trafo3w_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', trafo3w_name)
@@ -4943,7 +4943,7 @@ def create_other_elements(in_data,net,x, Busbars):
                 if not hasattr(net, 'trafo3w_discrete_tap_controllers'):
                     net.trafo3w_discrete_tap_controllers = []
                 net.trafo3w_discrete_tap_controllers.append((t3_idx, control_side_3w, vm_lo, vm_hi))
-        
+
         if (in_data[x]['typ'].startswith("Shunt Reactor")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5038,7 +5038,7 @@ def create_other_elements(in_data,net,x, Busbars):
                     'name': in_data[x].get('name', '?'),
                     'zero_based_steps': bool(zero_based_steps),
                 })
-        
+
         if (in_data[x]['typ'].startswith("Capacitor")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5047,15 +5047,15 @@ def create_other_elements(in_data,net,x, Busbars):
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            pp.create_shunt_as_capacitor(net, typ="capacitor", bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], q_mvar=safe_float(in_data[x]['q_mvar']), loss_factor=safe_float(in_data[x]['loss_factor']), vn_kv=safe_float(in_data[x]['vn_kv']), step=float(safe_float(in_data[x].get('step', 1)) or 1), max_step=float(safe_float(in_data[x].get('max_step', 1)) or 1), in_service=in_service)        
-        
+            pp.create_shunt_as_capacitor(net, typ="capacitor", bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], q_mvar=safe_float(in_data[x]['q_mvar']), loss_factor=safe_float(in_data[x]['loss_factor']), vn_kv=safe_float(in_data[x]['vn_kv']), step=float(safe_float(in_data[x].get('step', 1)) or 1), max_step=float(safe_float(in_data[x].get('max_step', 1)) or 1), in_service=in_service)
+
         # "Load DC" elements sit on DC buses and are created further down.
         if in_data[x]['typ'].startswith("Load") and not in_data[x]['typ'].startswith("Load DC"):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
                 element_name = in_data[x].get('userFriendlyName', in_data[x].get('name', 'Unknown'))
                 bus_name = in_data[x]['bus']
-                
+
                 # Check if bus is None (not connected) or references non-existent bus
                 if bus_name is None:
                     raise ValueError(
@@ -5075,12 +5075,12 @@ def create_other_elements(in_data,net,x, Busbars):
                         f"2. The Load is connected to this Bus element with a connection line\n"
                         f"3. All electrical elements must be properly connected to Bus elements"
                     )
-          
+
             # Get in_service parameter (default to True if not specified)
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            
+
             _load_opf = _electrisim_opf_optional_fields_from_payload(
                 in_data[x],
                 float_keys=('min_p_mw', 'max_p_mw', 'min_q_mvar', 'max_q_mvar'),
@@ -5092,14 +5092,14 @@ def create_other_elements(in_data,net,x, Busbars):
                     _load_opf.pop(_lk, None)
             pp.create_load(net, bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], p_mw=safe_float(in_data[x]['p_mw']),q_mvar=safe_float(in_data[x]['q_mvar']),const_z_percent=safe_float(in_data[x]['const_z_percent']),const_i_percent=safe_float(in_data[x]['const_i_percent']), sn_mva=safe_float(in_data[x]['sn_mva']),scaling=safe_float(in_data[x].get('scaling'), 1.0),type=in_data[x]['type'], in_service=in_service,
                            **_load_opf)
-            
+
             # Store user-friendly name for load
             load_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', load_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[load_name] = user_friendly_name
-      
+
         if (in_data[x]['typ'].startswith("Asymmetric Load")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5108,8 +5108,8 @@ def create_other_elements(in_data,net,x, Busbars):
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            pp.create_asymmetric_load(net, bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], p_a_mw=safe_float(in_data[x].get('p_a_mw')), p_b_mw=safe_float(in_data[x].get('p_b_mw')), p_c_mw=safe_float(in_data[x].get('p_c_mw')), q_a_mvar=safe_float(in_data[x].get('q_a_mvar')), q_b_mvar=safe_float(in_data[x].get('q_b_mvar')), q_c_mvar=safe_float(in_data[x].get('q_c_mvar')), sn_mva=safe_float(in_data[x].get('sn_mva')), scaling=safe_float(in_data[x].get('scaling'), 1.0), type=in_data[x].get('type') or 'wye', in_service=in_service)         
-   
+            pp.create_asymmetric_load(net, bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], p_a_mw=safe_float(in_data[x].get('p_a_mw')), p_b_mw=safe_float(in_data[x].get('p_b_mw')), p_c_mw=safe_float(in_data[x].get('p_c_mw')), q_a_mvar=safe_float(in_data[x].get('q_a_mvar')), q_b_mvar=safe_float(in_data[x].get('q_b_mvar')), q_c_mvar=safe_float(in_data[x].get('q_c_mvar')), sn_mva=safe_float(in_data[x].get('sn_mva')), scaling=safe_float(in_data[x].get('scaling'), 1.0), type=in_data[x].get('type') or 'wye', in_service=in_service)
+
         if (in_data[x]['typ'].startswith("Impedance")):
             from_bus_idx = Busbars.get(in_data[x]['busFrom'])
             to_bus_idx = Busbars.get(in_data[x]['busTo'])
@@ -5129,8 +5129,8 @@ def create_other_elements(in_data,net,x, Busbars):
                 return raw
             pp.create_impedance(net, from_bus=from_bus_idx, to_bus=to_bus_idx, name=in_data[x]['name'], id=in_data[x]['id'],
                                 rft_pu=_imp_value('rft_pu', 'r_pu'), xft_pu=_imp_value('xft_pu', 'x_pu'),
-                                sn_mva=in_data[x]['sn_mva'], in_service=in_service)         
-         
+                                sn_mva=in_data[x]['sn_mva'], in_service=in_service)
+
         if (in_data[x]['typ'].startswith("Ward")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5139,8 +5139,8 @@ def create_other_elements(in_data,net,x, Busbars):
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            pp.create_ward(net, bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], ps_mw=safe_float(in_data[x].get('ps_mw'), 0.0),qs_mvar=safe_float(in_data[x].get('qs_mvar'), 0.0), pz_mw=safe_float(in_data[x].get('pz_mw'), 0.0), qz_mvar=safe_float(in_data[x].get('qz_mvar'), 0.0), in_service=in_service)         
-   
+            pp.create_ward(net, bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], ps_mw=safe_float(in_data[x].get('ps_mw'), 0.0),qs_mvar=safe_float(in_data[x].get('qs_mvar'), 0.0), pz_mw=safe_float(in_data[x].get('pz_mw'), 0.0), qz_mvar=safe_float(in_data[x].get('qz_mvar'), 0.0), in_service=in_service)
+
         if (in_data[x]['typ'].startswith("Extended Ward")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5149,8 +5149,8 @@ def create_other_elements(in_data,net,x, Busbars):
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            pp.create_xward(net, bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], ps_mw=safe_float(in_data[x].get('ps_mw'), 0.0), qs_mvar=safe_float(in_data[x].get('qs_mvar'), 0.0), pz_mw=safe_float(in_data[x].get('pz_mw'), 0.0), qz_mvar=safe_float(in_data[x].get('qz_mvar'), 0.0), r_ohm =safe_float(in_data[x].get('r_ohm'), 0.0), x_ohm=safe_float(in_data[x].get('x_ohm'), 0.0),vm_pu=safe_float(in_data[x].get('vm_pu'), 1.0), in_service=in_service)         
-   
+            pp.create_xward(net, bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], ps_mw=safe_float(in_data[x].get('ps_mw'), 0.0), qs_mvar=safe_float(in_data[x].get('qs_mvar'), 0.0), pz_mw=safe_float(in_data[x].get('pz_mw'), 0.0), qz_mvar=safe_float(in_data[x].get('qz_mvar'), 0.0), r_ohm =safe_float(in_data[x].get('r_ohm'), 0.0), x_ohm=safe_float(in_data[x].get('x_ohm'), 0.0),vm_pu=safe_float(in_data[x].get('vm_pu'), 1.0), in_service=in_service)
+
         if (in_data[x]['typ'].startswith("Motor")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5159,7 +5159,7 @@ def create_other_elements(in_data,net,x, Busbars):
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            
+
             # Handle Irc_pu / lrc_pu - frontend sends Irc_pu, Pandapower expects lrc_pu
             # Try both key names, handle None values
             lrc_pu_value = in_data[x].get('lrc_pu') or in_data[x].get('Irc_pu')
@@ -5167,7 +5167,7 @@ def create_other_elements(in_data,net,x, Busbars):
                 lrc_pu_value = None
             else:
                 lrc_pu_value = safe_float_local(lrc_pu_value, None)
-            
+
             # A new motor's dialog holds 0 for these fields. Zero efficiency or power factor is not a
             # real machine (it makes the motor draw infinite power), so it is read as "not set".
             def _motor_positive(key, default):
@@ -5188,9 +5188,9 @@ def create_other_elements(in_data,net,x, Busbars):
                             efficiency_percent=_motor_positive('efficiency_percent', 90.0),
                             loading_percent=safe_float_local(in_data[x].get('loading_percent'), 100.0),
                             scaling=safe_float_local(in_data[x].get('scaling'), 1.0),
-                            in_service=in_service)         
-   
-        
+                            in_service=in_service)
+
+
         if (in_data[x]['typ'].startswith("SVC")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5200,7 +5200,7 @@ def create_other_elements(in_data,net,x, Busbars):
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
             pp.create_svc(net, bus=bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], x_l_ohm=safe_float(in_data[x].get('x_l_ohm'), 0.0), x_cvar_ohm=safe_float(in_data[x].get('x_cvar_ohm'), 0.0), set_vm_pu=safe_float(in_data[x].get('set_vm_pu'), 1.0), thyristor_firing_angle_degree=safe_float(in_data[x].get('thyristor_firing_angle_degree'), 0.0), controllable=_electrisim_boolish(in_data[x].get('controllable') if in_data[x].get('controllable') not in ('', None) else True, True), min_angle_degree=safe_float(in_data[x].get('min_angle_degree'), 90.0), max_angle_degree=safe_float(in_data[x].get('max_angle_degree'), 180.0), in_service=in_service)
-         
+
         if (in_data[x]['typ'].startswith("TCSC")):
             from_bus_idx = Busbars.get(in_data[x]['busFrom'])
             to_bus_idx = Busbars.get(in_data[x]['busTo'])
@@ -5213,7 +5213,7 @@ def create_other_elements(in_data,net,x, Busbars):
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
             pp.create_tcsc(net, from_bus=from_bus_idx, to_bus=to_bus_idx, name=in_data[x]['name'], id=in_data[x]['id'], x_l_ohm=safe_float(in_data[x].get('x_l_ohm'), 0.0), x_cvar_ohm=safe_float(in_data[x].get('x_cvar_ohm'), 0.0), set_p_to_mw=safe_float(in_data[x].get('set_p_to_mw'), 0.0), thyristor_firing_angle_degree=safe_float(in_data[x].get('thyristor_firing_angle_degree'), 0.0), controllable=_electrisim_boolish(in_data[x].get('controllable') if in_data[x].get('controllable') not in ('', None) else True, True), min_angle_degree=safe_float(in_data[x].get('min_angle_degree'), 90.0), max_angle_degree=safe_float(in_data[x].get('max_angle_degree'), 180.0), in_service=in_service)
-                   
+
         if (in_data[x]['typ'].startswith("SSC")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5229,7 +5229,7 @@ def create_other_elements(in_data,net,x, Busbars):
                 if _col not in net.ssc.columns:
                     net.ssc[_col] = float('nan')
                 net.ssc.at[ssc_idx, _col] = safe_float(in_data[x].get(_col), float('nan'))
-        
+
 
         if (in_data[x]['typ'].startswith("Storage")):
             bus_idx = Busbars.get(in_data[x]['bus'])
@@ -5324,7 +5324,7 @@ def create_other_elements(in_data,net,x, Busbars):
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[stor_nm] = uf_storage
-   
+
         if (in_data[x]['typ'].startswith("Load DC")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5350,14 +5350,14 @@ def create_other_elements(in_data,net,x, Busbars):
             except Exception as load_dc_err:
                 print(f"Warning: Load DC '{in_data[x].get('name')}' not created: {load_dc_err}")
                 continue
-            
+
             # Store user-friendly name for load DC
             load_dc_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', load_dc_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[load_dc_name] = user_friendly_name
-        
+
         if (in_data[x]['typ'].startswith("Source DC")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5384,14 +5384,14 @@ def create_other_elements(in_data,net,x, Busbars):
             except Exception as src_dc_err:
                 print(f"Warning: Source DC '{in_data[x].get('name')}' not created: {src_dc_err}")
                 continue
-            
+
             # Store user-friendly name for source DC
             source_dc_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', source_dc_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[source_dc_name] = user_friendly_name
-        
+
         if (in_data[x]['typ'].startswith("Switch")):
             bus_idx = Busbars.get(in_data[x]['bus'])
             if bus_idx is None:
@@ -5478,21 +5478,21 @@ def create_other_elements(in_data,net,x, Busbars):
                         net.switch.at[sw_idx, col] = float(raw)
                     except (TypeError, ValueError):
                         pass
-            
+
             # Store user-friendly name for switch
             switch_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', switch_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[switch_name] = user_friendly_name
-        
+
         if (in_data[x]['typ'].startswith("VSC")):
             # VSC requires pandapower 3.1+ with DC grid support
             if not hasattr(pp, 'create_vsc'):
                 element_name = in_data[x].get('userFriendlyName', in_data[x].get('name', 'Unknown'))
                 print(f"Warning: VSC '{element_name}' skipped - VSC not supported in pandapower {pp.__version__}. Upgrade to pandapower 3.1+")
                 continue
-                
+
             bus_idx = Busbars.get(in_data[x].get('bus', ''))
             if bus_idx is None:
                 element_name = in_data[x].get('userFriendlyName', in_data[x].get('name', 'Unknown'))
@@ -5507,70 +5507,70 @@ def create_other_elements(in_data,net,x, Busbars):
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            
+
             # VSC parameters according to pandapower API
             # Required: r_ohm, x_ohm, r_dc_ohm (coupling transformer and DC resistance)
             r_ohm = safe_float(in_data[x].get('r_ohm', 0.01))  # Coupling transformer resistance
             x_ohm = safe_float(in_data[x].get('x_ohm', 0.1))   # Coupling transformer reactance
             r_dc_ohm = safe_float(in_data[x].get('r_dc_ohm', 0.01))  # Internal DC resistance
-            
+
             # Control parameters
             control_mode_ac = in_data[x].get('control_mode_ac', 'vm_pu')  # 'vm_pu' or 'q_mvar'
             control_value_ac = safe_float(in_data[x].get('control_value_ac', in_data[x].get('vm_pu', 1.0)))
             control_mode_dc = in_data[x].get('control_mode_dc', 'p_mw')  # 'vm_pu' or 'p_mw'
             control_value_dc = safe_float(in_data[x].get('control_value_dc', in_data[x].get('p_mw', 0.0)))
-            
-            vsc_idx = pp.create_vsc(net, bus=bus_idx, bus_dc=bus_dc_idx, 
+
+            vsc_idx = pp.create_vsc(net, bus=bus_idx, bus_dc=bus_dc_idx,
                          r_ohm=r_ohm, x_ohm=x_ohm, r_dc_ohm=r_dc_ohm,
                          control_mode_ac=control_mode_ac, control_value_ac=control_value_ac,
                          control_mode_dc=control_mode_dc, control_value_dc=control_value_dc,
                          name=in_data[x]['name'], in_service=in_service)
-            
+
             # Store custom 'id' field in the VSC dataframe
             if 'id' not in net.vsc.columns:
                 net.vsc['id'] = ''
             net.vsc.at[vsc_idx, 'id'] = in_data[x].get('id', '')
-            
+
             # Store user-friendly name for VSC
             vsc_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', vsc_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[vsc_name] = user_friendly_name
-        
+
         if (in_data[x]['typ'].startswith("B2B VSC")):
             element_name = in_data[x].get('userFriendlyName', in_data[x].get('name', 'Unknown'))
-            
+
             # B2B VSC can work in two modes:
             # 1. Simple mode: AC bus to DC bus (uses create_vsc internally)
             # 2. Full mode: AC bus to DC bus pair (bus_dc_plus/bus_dc_minus)
-            
+
             bus_idx = Busbars.get(in_data[x].get('bus', ''))
             bus_dc_idx = Busbars.get(in_data[x].get('bus_dc', ''))
-            
+
             # Check for simple VSC mode (AC bus to single DC bus)
             if bus_idx is not None and bus_dc_idx is not None:
                 # Use create_vsc for simple AC-to-DC connection
                 if not hasattr(pp, 'create_vsc'):
                     print(f"Warning: B2B VSC '{element_name}' skipped - VSC not supported in pandapower {pp.__version__}. Upgrade to pandapower 3.1+")
                     continue
-                
+
                 # Get in_service parameter
                 in_service = True
                 if 'in_service' in in_data[x]:
                     in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-                
+
                 # VSC parameters
                 r_ohm = safe_float(in_data[x].get('r_ohm', 0.01))
                 x_ohm = safe_float(in_data[x].get('x_ohm', 0.1))
                 r_dc_ohm = safe_float(in_data[x].get('r_dc_ohm', 0.01))
-                
+
                 # Control parameters
                 control_mode_ac = in_data[x].get('control_mode_ac', 'vm_pu')
                 control_value_ac = safe_float(in_data[x].get('control_value_ac', in_data[x].get('vm_pu', 1.0)))
                 control_mode_dc = in_data[x].get('control_mode_dc', 'p_mw')
                 control_value_dc = safe_float(in_data[x].get('control_value_dc', in_data[x].get('p_mw', 0.0)))
-                
+
                 print(f"Creating VSC for B2B VSC '{element_name}': AC bus={bus_idx}, DC bus={bus_dc_idx}")
                 vsc_b2b_idx = pp.create_vsc(net, bus=bus_idx, bus_dc=bus_dc_idx,
                              r_ohm=r_ohm, x_ohm=x_ohm, r_dc_ohm=r_dc_ohm,
@@ -5585,51 +5585,51 @@ def create_other_elements(in_data,net,x, Busbars):
                 if not hasattr(pp, 'create_b2b_vsc'):
                     print(f"Warning: B2B VSC '{element_name}' skipped - B2B VSC not supported in pandapower {pp.__version__}. Upgrade to pandapower 3.1+")
                     continue
-                    
+
                 bus_dc_plus_idx = Busbars.get(in_data[x].get('bus_dc_plus', ''))
                 bus_dc_minus_idx = Busbars.get(in_data[x].get('bus_dc_minus', ''))
-                
+
                 if bus_idx is None:
                     print(f"Warning: B2B VSC '{element_name}' skipped - AC bus not connected. Connect B2B VSC to both an AC bus and a DC bus.")
                     continue
                 if bus_dc_plus_idx is None or bus_dc_minus_idx is None:
                     print(f"Warning: B2B VSC '{element_name}' skipped - DC buses not connected. For simple HVDC, connect B2B VSC to both an AC bus and a DC bus.")
                     continue
-                    
+
                 # Get in_service parameter
                 in_service = True
                 if 'in_service' in in_data[x]:
                     in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-                
+
                 # B2B VSC parameters
                 r_ohm = safe_float(in_data[x].get('r_ohm', 0.01))
                 x_ohm = safe_float(in_data[x].get('x_ohm', 0.1))
                 r_dc_ohm = safe_float(in_data[x].get('r_dc_ohm', 0.01))
-                
+
                 # Control parameters
                 control_mode_ac = in_data[x].get('control_mode_ac', 'vm_pu')
                 control_value_ac = safe_float(in_data[x].get('control_value_ac', in_data[x].get('vm1_pu', 1.0)))
                 control_mode_dc = in_data[x].get('control_mode_dc', 'p_mw')
                 control_value_dc = safe_float(in_data[x].get('control_value_dc', in_data[x].get('p_mw', 0.0)))
-                
+
                 pp.create_b2b_vsc(net, bus=bus_idx, bus_dc_plus=bus_dc_plus_idx, bus_dc_minus=bus_dc_minus_idx,
                                 r_ohm=r_ohm, x_ohm=x_ohm, r_dc_ohm=r_dc_ohm,
                                 control_mode_ac=control_mode_ac, control_value_ac=control_value_ac,
                                 control_mode_dc=control_mode_dc, control_value_dc=control_value_dc,
                                 name=in_data[x]['name'], id=in_data[x].get('id', ''), in_service=in_service)
-            
+
             # Store user-friendly name
             b2b_vsc_name = in_data[x]['name']
             user_friendly_name = in_data[x].get('userFriendlyName', b2b_vsc_name)
             if not hasattr(net, 'user_friendly_names'):
                 net.user_friendly_names = {}
             net.user_friendly_names[b2b_vsc_name] = user_friendly_name
-        
+
         if (in_data[x]['typ'].startswith("DC Line")):
             element_name = in_data[x].get('userFriendlyName', in_data[x].get('name', 'Unknown'))
             bus_from = in_data[x].get('busFrom')
             bus_to = in_data[x].get('busTo')
-            
+
             if bus_from is None:
                 print(f"Warning: DC Line '{element_name}' skipped - missing 'busFrom' connection. "
                       f"DC Lines must be connected between two buses (draw it as a line connecting buses).")
@@ -5638,35 +5638,35 @@ def create_other_elements(in_data,net,x, Busbars):
                 print(f"Warning: DC Line '{element_name}' skipped - missing 'busTo' connection. "
                       f"DC Lines must be connected between two buses (draw it as a line connecting buses).")
                 continue
-            
+
             from_bus_idx = Busbars.get(bus_from)
             to_bus_idx = Busbars.get(bus_to)
-            
+
             if from_bus_idx is None:
                 print(f"Warning: DC Line '{element_name}' skipped - from_bus '{bus_from}' not found.")
                 continue
             if to_bus_idx is None:
                 print(f"Warning: DC Line '{element_name}' skipped - to_bus '{bus_to}' not found.")
                 continue
-            
+
             # Get in_service parameter (default to True if not specified)
             in_service = True
             if 'in_service' in in_data[x]:
                 in_service = bool(in_data[x]['in_service']) if isinstance(in_data[x]['in_service'], bool) else (in_data[x]['in_service'] == 'true' or in_data[x]['in_service'] == True)
-            
+
             # Check if both buses are DC buses - use create_line_dc for DC-to-DC connections
             dc_bus_names = getattr(net, 'dc_bus_names', set())
             is_dc_to_dc = bus_from in dc_bus_names and bus_to in dc_bus_names
-            
+
             if is_dc_to_dc:
                 # DC Line connecting two DC buses - use create_line_dc
                 if hasattr(pp, 'create_line_dc'):
                     print(f"Creating DC line (line_dc) '{element_name}': DC bus {bus_from} -> DC bus {bus_to}")
-                    
+
                     # Get line parameters
                     length_km = safe_float(in_data[x].get('length_km', 100.0))  # Default 100km for HVDC
                     r_ohm_per_km = safe_float(in_data[x].get('r_ohm_per_km', 0.01))  # Default DC cable resistance
-                    
+
                     # Try to create a standard type for DC line if it doesn't exist
                     std_type_name = "HVDC_Cable_320kV"
                     try:
@@ -5682,7 +5682,7 @@ def create_other_elements(in_data,net,x, Busbars):
                                 print(f"Created DC line standard type: {std_type_name}")
                     except Exception as e:
                         print(f"Note: Could not create std_type: {e}")
-                    
+
                     try:
                         # create_line_dc requires from_bus_dc and to_bus_dc (DC bus indices)
                         line_dc_idx = pp.create_line_dc(net, from_bus_dc=from_bus_idx, to_bus_dc=to_bus_idx,
@@ -5718,16 +5718,16 @@ def create_other_elements(in_data,net,x, Busbars):
                     float_keys=('max_p_mw', 'min_q_from_mvar', 'max_q_from_mvar', 'min_q_to_mvar', 'max_q_to_mvar'),
                     bool_keys=(),
                 )
-                pp.create_dcline(net, from_bus=from_bus_idx, to_bus=to_bus_idx, 
-                               name=in_data[x]['name'], 
-                               p_mw=safe_float(in_data[x].get('p_mw', 0.0)), 
-                               loss_percent=safe_float(in_data[x].get('loss_percent', 0.0)), 
-                               loss_mw=safe_float(in_data[x].get('loss_mw', 0.0)), 
-                               vm_from_pu=safe_float(in_data[x].get('vm_from_pu', 1.0)), 
-                               vm_to_pu=safe_float(in_data[x].get('vm_to_pu', 1.0)), 
+                pp.create_dcline(net, from_bus=from_bus_idx, to_bus=to_bus_idx,
+                               name=in_data[x]['name'],
+                               p_mw=safe_float(in_data[x].get('p_mw', 0.0)),
+                               loss_percent=safe_float(in_data[x].get('loss_percent', 0.0)),
+                               loss_mw=safe_float(in_data[x].get('loss_mw', 0.0)),
+                               vm_from_pu=safe_float(in_data[x].get('vm_from_pu', 1.0)),
+                               vm_to_pu=safe_float(in_data[x].get('vm_to_pu', 1.0)),
                                in_service=in_service,
                                **_dcl_opf)
-            
+
             # Store user-friendly name for DC Line
             dcline_name = in_data[x]['name']
             if not hasattr(net, 'user_friendly_names'):
@@ -7408,7 +7408,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
             _safe_buf = _io.StringIO()
             sys.stdout = _safe_buf
             sys.stderr = _safe_buf
-            
+
             try:
                 _electrisim_auto_island_slack(net, in_data)
                 # Check for isolated buses before running power flow
@@ -7419,7 +7419,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                     raise ValueError(
                         f"Isolated buses found: {', '.join(isolated_names)}. Check your network connectivity."
                     )
-                
+
                 # DiscreteTapControl + DiscreteShuntController (per-family flags from UI)
                 rc2 = bool(run_control_trafo2w)
                 rc3 = bool(run_control_trafo3w)
@@ -7575,7 +7575,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                             _electrisim_attach_discrete_shunt_controllers(net)
                         if attach_lf_sh:
                             _electrisim_attach_line_flow_shunt_controllers(net)
-                
+
                 # Snapshot tap positions before runpp whenever controllers may run (for UI / diagnostics)
                 initial_tap_positions = {}
                 initial_tap3w_positions = {}
@@ -7618,7 +7618,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                     print(f"   Initial shunt steps: {initial_shunt_steps}")
                 else:
                     print(f"Running power flow WITHOUT controllers (run_pp_control={run_pp_control})")
-                
+
                 def _restore_controller_setpoints():
                     for idx, pos in initial_tap_positions.items():
                         try:
@@ -7845,7 +7845,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         fallback_msg if not controller_fallback_warning
                         else controller_fallback_warning + " " + fallback_msg
                     )
-                
+
                 # Check if tap positions changed
                 if run_pp_control and (initial_tap_positions or initial_tap3w_positions):
                     changed = False
@@ -7870,19 +7870,19 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                             sh_changed = True
                     if not sh_changed and (shunt_ctrl_list or lf_shunt_list):
                         print(f"   WARNING: No shunt step positions changed during controlled power flow!")
-                
+
                 # Log transformer tap positions after power flow (only for controlled transformers)
                 # Also build tap_control_results for frontend display
-                
+
                 if attach_2w and not net.trafo.empty and getattr(net, 'trafo_discrete_tap_controllers', None):
                     # Get list of transformer indices that have controllers
                     controlled_trafo_indices = set(ctrl_data[0] for ctrl_data in net.trafo_discrete_tap_controllers)
-                    
+
                     print(f"Controlled transformer tap positions after power flow:")
                     for idx in net.trafo.index:
                         if idx not in controlled_trafo_indices:
                             continue  # Skip transformers without controllers
-                        
+
                         name = net.trafo.at[idx, 'name']
                         tap_pos = net.trafo.at[idx, 'tap_pos']
                         tap_min = net.trafo.at[idx, 'tap_min']
@@ -7892,20 +7892,20 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         lv_bus_idx = net.trafo.at[idx, 'lv_bus']
                         hv_vm_pu = net.res_bus.at[hv_bus_idx, 'vm_pu']
                         lv_vm_pu = net.res_bus.at[lv_bus_idx, 'vm_pu']
-                        
+
                         # Get user-friendly name if available
                         user_friendly_name = net.user_friendly_names.get(name, name) if hasattr(net, 'user_friendly_names') else name
-                        
+
                         # Get control limits for this transformer
                         ctrl_data = next((c for c in net.trafo_discrete_tap_controllers if c[0] == idx), None)
                         if ctrl_data:
                             ctrl_side, vm_lower, vm_upper = ctrl_data[1], ctrl_data[2], ctrl_data[3]
                             controlled_vm = lv_vm_pu if ctrl_side == 'lv' else hv_vm_pu
-                            
+
                             # Check if voltage is within limits
                             in_limits = vm_lower <= controlled_vm <= vm_upper
                             status = "IN LIMITS" if in_limits else "OUT OF LIMITS"
-                            
+
                             # Check if tap is at limit
                             at_limit = ""
                             at_limit_type = None
@@ -7915,19 +7915,19 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                             elif tap_pos == tap_min:
                                 at_limit = " (AT MIN LIMIT - cannot decrease further)"
                                 at_limit_type = "min"
-                            
+
                             print(f"   Trafo {idx} ({name}):")
                             print(f"      Tap: {tap_pos} [{tap_min}, {tap_max}] step={tap_step}%{at_limit}")
                             print(f"      Control side ({ctrl_side}): {controlled_vm:.4f} pu  Target: [{vm_lower}, {vm_upper}] pu  {status}")
                             print(f"      HV bus: {hv_vm_pu:.4f} pu, LV bus: {lv_vm_pu:.4f} pu")
-                            
+
                             # Calculate how much more tap range would be needed
                             taps_needed = None
                             if not in_limits and (tap_pos == tap_max or tap_pos == tap_min):
                                 voltage_gap = abs(controlled_vm - vm_upper) if controlled_vm > vm_upper else abs(vm_lower - controlled_vm)
                                 taps_needed = int(voltage_gap / (tap_step / 100) / controlled_vm) + 1
                                 print(f"      Need ~{taps_needed} more tap positions OR increase tap_step_percent to reach target")
-                            
+
                             # Build result object for frontend
                             # Convert numpy types to native Python types for JSON serialization
                             trafo_cell_id = None
@@ -8103,7 +8103,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                             })
                         except Exception:
                             pass
-                
+
             except Exception as e:
                 # Restore stdout/stderr before handling error
                 sys.stdout = _orig_stdout
@@ -8121,8 +8121,8 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                     "message": "Power flow calculation failed",
                     "exception": str(e),
                     "diagnostic": {}
-                }               
-                
+                }
+
                 # Check for disconnected sections by finding unsupplied buses (buses not connected to ext_grid)
                 # This is the same as isolated buses - buses without connection to external grid
                 try:
@@ -8201,7 +8201,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                 except Exception as disconn_error:
                     # If detection fails, continue with other diagnostics
                     pass
-                
+
                 # Check for isolated buses (buses without connection to external grid)
                 try:
                     isolated_buses = pp.topology.unsupplied_buses(net)
@@ -8211,23 +8211,23 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         diagnostic_response["diagnostic"]["num_isolated_buses"] = len(isolated_refs)
                 except Exception as isolated_error:
                     pass
-                
+
                 # Check if external grid exists
                 if not hasattr(net, 'ext_grid') or net.ext_grid.empty:
                     diagnostic_response["diagnostic"]["no_external_grid"] = True
                     diagnostic_response["message"] = "No external grid found. At least one External Grid element is required for power flow simulation."
-                
-                # Access initial voltage magnitudes and angles  
+
+                # Access initial voltage magnitudes and angles
                 try:
                     # Capture the diagnostic output from stdout
                     import io
-                    
+
                     captured_output = io.StringIO()
                     old_stdout = sys.stdout
                     old_stderr = sys.stderr
                     sys.stdout = captured_output
                     sys.stderr = captured_output  # Also capture stderr
-                    
+
                     diag_result_dict = {}
                     try:
                         # Call diagnostic without report_style to get full text output
@@ -8235,24 +8235,24 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         diag_result_dict = pp.diagnostic(deepcopy(net))
                     except Exception as diag_ex:
                         captured_output.write(f"\nDiagnostic error: {str(diag_ex)}\n")
-                    
+
                     # Restore stdout/stderr
                     sys.stdout = old_stdout
                     sys.stderr = old_stderr
                     diagnostic_text_output = captured_output.getvalue()
-                    
+
                     # Debug: print captured output to server console
                     print(f"[DEBUG] Captured diagnostic output length: {len(diagnostic_text_output)}")
                     if diagnostic_text_output:
                         print(f"[DEBUG] Diagnostic output preview: {diagnostic_text_output[:500]}...")
-                    
+
                     # Include the text output in the diagnostic response
                     if diagnostic_text_output and len(diagnostic_text_output.strip()) > 0:
                         diagnostic_response["diagnostic"]["diagnostic_output"] = diagnostic_text_output
                     else:
                         # If no output captured, add a note
                         diagnostic_response["diagnostic"]["diagnostic_note"] = "No detailed diagnostic output available"
-                    
+
                     # Process diagnostic data to convert element indices to user-friendly names
                     if diag_result_dict and isinstance(diag_result_dict, dict):
                         processed_diagnostic = process_diagnostic_data(net, diag_result_dict)
@@ -8265,7 +8265,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                     diagnostic_response["diagnostic"]["diagnostic_error"] = str(diag_error)
                     import traceback
                     diagnostic_response["diagnostic"]["diagnostic_traceback"] = traceback.format_exc()
-                
+
                 # If no specific diagnostic was found, include the original exception
                 if not diagnostic_response["diagnostic"]:
                    diagnostic_response["diagnostic"]["general_error"] = str(e)
@@ -8281,7 +8281,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         num_sgens = len(disconnected.get("sgens", []))
                         num_loads = len(disconnected.get("loads", []))
                         total_elements = diagnostic_response["diagnostic"].get("total_disconnected_elements", 0)
-                        
+
                         elements_summary = []
                         if num_buses > 0:
                             elements_summary.append(f"{num_buses} bus(es)")
@@ -8293,13 +8293,13 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                             elements_summary.append(f"{num_sgens} static generator(s)")
                         if num_loads > 0:
                             elements_summary.append(f"{num_loads} load(s)")
-                        
+
                         summary_text = ", ".join(elements_summary) if elements_summary else "elements"
                         diagnostic_response["message"] = f"Network connectivity issue: {total_elements} disconnected {summary_text} found. All network sections must be connected to an External Grid element."
                     elif "isolated_buses" in diagnostic_response["diagnostic"]:
                         num_isolated = diagnostic_response["diagnostic"].get("num_isolated_buses", 0)
                         diagnostic_response["message"] = f"Network connectivity issue: {num_isolated} isolated bus(es) found. All buses must be connected to an External Grid."
-                
+
                 # Convert diagnostic response to JSON string (same format as successful response)
                 # Use a custom encoder to handle numpy types
                 def convert_numpy_types(obj):
@@ -8317,7 +8317,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                     elif isinstance(obj, set):
                         return [convert_numpy_types(item) for item in obj]
                     return obj
-                
+
                 if _export_python_requested(export_python):
                     _attach_pandapower_python_export(
                         diagnostic_response, net, in_data, Busbars,
@@ -8337,7 +8337,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                 # Restore stdout/stderr after successful power flow
                 sys.stdout = _orig_stdout
                 sys.stderr = _orig_stderr
-                
+
                 class BusbarOut(object):
                     def __init__(self, name: str, id: str, vm_pu: float, va_degree: float, p_mw: float, q_mvar: float, pf: float, q_p: float,
                                  p_branch_mw: float = 0.0, q_branch_mvar: float = 0.0,
@@ -8347,10 +8347,10 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         self.name = name
                         self.id = id
                         self.vm_pu = vm_pu
-                        self.va_degree = va_degree   
+                        self.va_degree = va_degree
                         self.p_mw = p_mw
-                        self.q_mvar = q_mvar  
-                        self.pf = pf #p_mw/math.sqrt(math.pow(p_mw,2)+math.pow(q_mvar,2))  
+                        self.q_mvar = q_mvar
+                        self.pf = pf #p_mw/math.sqrt(math.pow(p_mw,2)+math.pow(q_mvar,2))
                         self.q_p = q_p
                         self.p_branch_mw = p_branch_mw
                         self.q_branch_mvar = q_branch_mvar
@@ -8359,128 +8359,128 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         self.pf_nodal = pf_nodal
                         self.q_p_nodal = q_p_nodal
                         self.vm_kv = vm_kv
-                        
+
                 class BusbarsOut(object):
                     def __init__(self, busbars: List[BusbarOut]):
-                        self.busbars = busbars                
-                
-                busbarList = list() 
-                
+                        self.busbars = busbars
+
+                busbarList = list()
+
                 class LineOut(object):
-                    def __init__(self, name: str, id: str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, i_from_ka: float, i_to_ka: float, loading_percent: float):          
-                        self.name = name 
-                        self.id = id                      
+                    def __init__(self, name: str, id: str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, i_from_ka: float, i_to_ka: float, loading_percent: float):
+                        self.name = name
+                        self.id = id
                         self.p_from_mw = p_from_mw
-                        self.q_from_mvar = q_from_mvar 
-                        self.p_to_mw = p_to_mw 
-                        self.q_to_mvar = q_to_mvar            
-                        self.i_from_ka = i_from_ka 
-                        self.i_to_ka = i_to_ka               
-                        self.loading_percent = loading_percent 
-                       
+                        self.q_from_mvar = q_from_mvar
+                        self.p_to_mw = p_to_mw
+                        self.q_to_mvar = q_to_mvar
+                        self.i_from_ka = i_from_ka
+                        self.i_to_ka = i_to_ka
+                        self.loading_percent = loading_percent
+
                 class LinesOut(object):
                     def __init__(self, lines: List[BusbarOut]):
                         self.lines = lines
-                linesList = list()                              
-                         
+                linesList = list()
+
                 class ExternalGridOut(object):
-                    def __init__(self,  name: str, id: str, p_mw: float, q_mvar: float, pf: float, q_p:float):        
+                    def __init__(self,  name: str, id: str, p_mw: float, q_mvar: float, pf: float, q_p:float):
                         self.name = name
                         self.id = id
-                        self.p_mw = p_mw 
-                        self.q_mvar = q_mvar  
-                        self.pf = pf            
-                        self.q_p=q_p              
-                       
+                        self.p_mw = p_mw
+                        self.q_mvar = q_mvar
+                        self.pf = pf
+                        self.q_p=q_p
+
                 class ExternalGridsOut(object):
                     def __init__(self, externalgrids: List[ExternalGridOut]):
-                        self.externalgrids = externalgrids              
-                externalgridsList = list() 
-                
+                        self.externalgrids = externalgrids
+                externalgridsList = list()
+
                 class GeneratorOut(object):
-                    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, va_degree: float, vm_pu: float):          
+                    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, va_degree: float, vm_pu: float):
                         self.name = name
                         self.id = id
-                        self.p_mw = p_mw 
-                        self.q_mvar = q_mvar  
-                        self.va_degree = va_degree 
-                        self.vm_pu = vm_pu                         
-                       
+                        self.p_mw = p_mw
+                        self.q_mvar = q_mvar
+                        self.va_degree = va_degree
+                        self.vm_pu = vm_pu
+
                 class GeneratorsOut(object):
                     def __init__(self, generators: List[GeneratorOut]):
-                        self.generators = generators             
+                        self.generators = generators
                 generatorsList = list()
-                
-                
+
+
                 class StaticGeneratorOut(object):
-                    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float):          
+                    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float):
                         self.name = name
                         self.id = id
-                        self.p_mw = p_mw 
-                        self.q_mvar = q_mvar                                       
-                       
+                        self.p_mw = p_mw
+                        self.q_mvar = q_mvar
+
                 class StaticGeneratorsOut(object):
                     def __init__(self, staticgenerators: List[StaticGeneratorOut]):
-                        self.staticgenerators = staticgenerators             
+                        self.staticgenerators = staticgenerators
                 staticgeneratorsList = list()
-                
-                
+
+
                 class AsymmetricStaticGeneratorOut(object):
-                    def __init__(self, name: str, id: str,  p_a_mw: float, q_a_mvar: float, p_b_mw: float, q_b_mvar: float, p_c_mw: float, q_c_mvar: float):          
+                    def __init__(self, name: str, id: str,  p_a_mw: float, q_a_mvar: float, p_b_mw: float, q_b_mvar: float, p_c_mw: float, q_c_mvar: float):
                         self.name = name
                         self.id = id
-                        self.p_a_mw = p_a_mw 
-                        self.q_a_mvar = q_a_mvar    
-                        self.p_b_mw = p_b_mw 
-                        self.q_b_mvar = q_b_mvar  
-                        self.p_c_mw = p_c_mw 
-                        self.q_c_mvar = q_c_mvar                                     
-                       
+                        self.p_a_mw = p_a_mw
+                        self.q_a_mvar = q_a_mvar
+                        self.p_b_mw = p_b_mw
+                        self.q_b_mvar = q_b_mvar
+                        self.p_c_mw = p_c_mw
+                        self.q_c_mvar = q_c_mvar
+
                 class AsymmetricStaticGeneratorsOut(object):
                     def __init__(self, asymmetricstaticgenerators: List[AsymmetricStaticGeneratorOut]):
-                        self.asymmetricstaticgenerators = asymmetricstaticgenerators             
-                asymmetricstaticgeneratorsList = list()  
-                
-                
+                        self.asymmetricstaticgenerators = asymmetricstaticgenerators
+                asymmetricstaticgeneratorsList = list()
+
+
                 class TransformerOut(object):
-                    def __init__(self, name: str, id: str, p_hv_mw: float, q_hv_mvar: float, p_lv_mw: float, q_lv_mvar: float, pl_mw: float, ql_mvar: float, i_hv_ka: float, i_lv_ka: float, vm_hv_pu: float, vm_lv_pu: float, va_hv_degree: float, va_lv_degree: float, loading_percent: float):          
+                    def __init__(self, name: str, id: str, p_hv_mw: float, q_hv_mvar: float, p_lv_mw: float, q_lv_mvar: float, pl_mw: float, ql_mvar: float, i_hv_ka: float, i_lv_ka: float, vm_hv_pu: float, vm_lv_pu: float, va_hv_degree: float, va_lv_degree: float, loading_percent: float):
                         self.name = name
                         self.id = id
-                        self.p_hv_mw = p_hv_mw 
+                        self.p_hv_mw = p_hv_mw
                         self.q_hv_mvar = q_hv_mvar
-                        self.p_lv_mw = p_lv_mw                            
-                        self.q_lv_mvar = q_lv_mvar 
-                        self.pl_mw = pl_mw  
-                        self.ql_mvar = ql_mvar                         
-                        self.i_hv_ka = i_hv_ka 
+                        self.p_lv_mw = p_lv_mw
+                        self.q_lv_mvar = q_lv_mvar
+                        self.pl_mw = pl_mw
+                        self.ql_mvar = ql_mvar
+                        self.i_hv_ka = i_hv_ka
                         self.i_lv_ka = i_lv_ka
                         self.vm_hv_pu = vm_hv_pu
                         self.vm_lv_pu = vm_lv_pu
                         self.va_hv_degree = va_hv_degree
                         self.va_lv_degree = va_lv_degree
                         self.loading_percent = loading_percent
-                                                             
-                       
+
+
                 class TransformersOut(object):
                     def __init__(self, transformers: List[TransformerOut]):
-                        self.transformers = transformers             
-                transformersList = list() 
-                
-                
+                        self.transformers = transformers
+                transformersList = list()
+
+
                 class Transformer3WOut(object):
-                    def __init__(self, name: str, id: str, p_hv_mw: float, q_hv_mvar: float, p_mv_mw: float, q_mv_mvar: float, 
-                                 p_lv_mw: float, q_lv_mvar: float, pl_mw: float, ql_mvar: float, i_hv_ka: float, 
-                                 i_mv_ka: float, i_lv_ka: float, vm_hv_pu: float, vm_mv_pu: float, 
-                                 vm_lv_pu: float, va_hv_degree: float, va_mv_degree: float, va_lv_degree: float, loading_percent: float):          
+                    def __init__(self, name: str, id: str, p_hv_mw: float, q_hv_mvar: float, p_mv_mw: float, q_mv_mvar: float,
+                                 p_lv_mw: float, q_lv_mvar: float, pl_mw: float, ql_mvar: float, i_hv_ka: float,
+                                 i_mv_ka: float, i_lv_ka: float, vm_hv_pu: float, vm_mv_pu: float,
+                                 vm_lv_pu: float, va_hv_degree: float, va_mv_degree: float, va_lv_degree: float, loading_percent: float):
                         self.name = name
                         self.id = id
-                        self.p_hv_mw = p_hv_mw 
+                        self.p_hv_mw = p_hv_mw
                         self.q_hv_mvar = q_hv_mvar
-                        self.p_mv_mw = p_mv_mw                            
-                        self.q_mv_mvar = q_mv_mvar 
-                        self.p_lv_mw = p_lv_mw  
-                        self.q_lv_mvar = q_lv_mvar                         
-                        self.pl_mw = pl_mw 
+                        self.p_mv_mw = p_mv_mw
+                        self.q_mv_mvar = q_mv_mvar
+                        self.p_lv_mw = p_lv_mw
+                        self.q_lv_mvar = q_lv_mvar
+                        self.pl_mw = pl_mw
                         self.ql_mvar = ql_mvar
                         self.i_hv_ka = i_hv_ka
                         self.i_mv_ka = i_mv_ka
@@ -8491,14 +8491,14 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         self.va_hv_degree = va_hv_degree
                         self.va_mv_degree = va_mv_degree
                         self.va_lv_degree = va_lv_degree
-                        self.loading_percent = loading_percent                                                             
-                       
+                        self.loading_percent = loading_percent
+
                 class Transformers3WOut(object):
                     def __init__(self, transformers3W: List[Transformer3WOut]):
-                        self.transformers3W = transformers3W             
-                transformers3WList = list()                 
-                
-                
+                        self.transformers3W = transformers3W
+                transformers3WList = list()
+
+
                 class ShuntOut(object):
                     def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, vm_pu: float,
                                 step=None, max_step=None):
@@ -8510,240 +8510,240 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         # Discrete tap / CharacteristicControl / fixed: final step after PF (for UI Result Box)
                         self.step = step
                         self.max_step = max_step
-                       
+
                 class ShuntsOut(object):
                     def __init__(self, shunts: List[ShuntOut]):
-                        self.shunts = shunts              
-                shuntsList = list() 
-                
-                
+                        self.shunts = shunts
+                shuntsList = list()
+
+
                 class CapacitorOut(object):
-                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float, vm_pu: float):          
+                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float, vm_pu: float):
                         self.name = name
                         self.id = id
-                        self.p_mw = p_mw 
-                        self.q_mvar = q_mvar  
-                        self.vm_pu = vm_pu                          
-                       
+                        self.p_mw = p_mw
+                        self.q_mvar = q_mvar
+                        self.vm_pu = vm_pu
+
                 class CapacitorsOut(object):
                     def __init__(self, capacitors: List[CapacitorOut]):
-                        self.capacitors = capacitors              
-                capacitorsList = list()                 
-                
-                
+                        self.capacitors = capacitors
+                capacitorsList = list()
+
+
                 class LoadOut(object):
-                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float):          
+                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float):
                         self.name = name
                         self.id = id
-                        self.p_mw = p_mw 
-                        self.q_mvar = q_mvar 
-                                                                    
+                        self.p_mw = p_mw
+                        self.q_mvar = q_mvar
+
                 class LoadsOut(object):
                     def __init__(self, loads: List[LoadOut]):
-                        self.loads = loads              
-                loadsList = list() 
-                
-                
+                        self.loads = loads
+                loadsList = list()
+
+
                 class AsymmetricLoadOut(object):
-                    def __init__(self, name: str, id:str, p_a_mw: float, q_a_mvar: float, p_b_mw: float, q_b_mvar: float, p_c_mw: float, q_c_mvar: float):          
+                    def __init__(self, name: str, id:str, p_a_mw: float, q_a_mvar: float, p_b_mw: float, q_b_mvar: float, p_c_mw: float, q_c_mvar: float):
                         self.name = name
                         self.id = id
-                        self.p_a_mw = p_a_mw 
-                        self.q_a_mvar = q_a_mvar 
-                        self.p_b_mw = p_b_mw 
+                        self.p_a_mw = p_a_mw
+                        self.q_a_mvar = q_a_mvar
+                        self.p_b_mw = p_b_mw
                         self.q_b_mvar = q_b_mvar
-                        self.p_c_mw = p_c_mw 
+                        self.p_c_mw = p_c_mw
                         self.q_c_mvar = q_c_mvar
-                                                                    
+
                 class AsymmetricLoadsOut(object):
                     def __init__(self, asymmetricloads: List[AsymmetricLoadOut]):
-                        self.asymmetricloads = asymmetricloads              
-                asymmetricloadsList = list() 
-                
-                
+                        self.asymmetricloads = asymmetricloads
+                asymmetricloadsList = list()
+
+
                 class ImpedanceOut(object):
-                    def __init__(self, name: str, id:str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, pl_mw: float, ql_mvar: float, i_from_ka: float, i_to_ka: float ):          
+                    def __init__(self, name: str, id:str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, pl_mw: float, ql_mvar: float, i_from_ka: float, i_to_ka: float ):
                         self.name = name
                         self.id = id
-                        self.p_from_mw = p_from_mw 
-                        self.q_from_mvar = q_from_mvar 
-                        self.p_to_mw = p_to_mw 
+                        self.p_from_mw = p_from_mw
+                        self.q_from_mvar = q_from_mvar
+                        self.p_to_mw = p_to_mw
                         self.q_to_mvar = q_to_mvar
-                        self.pl_mw = pl_mw 
+                        self.pl_mw = pl_mw
                         self.ql_mvar = ql_mvar
-                        self.i_from_ka = i_from_ka 
-                        self.i_to_ka = i_to_ka                        
-                                                                    
+                        self.i_from_ka = i_from_ka
+                        self.i_to_ka = i_to_ka
+
                 class ImpedancesOut(object):
                     def __init__(self, impedances: List[ImpedanceOut]):
-                        self.impedances = impedances              
-                impedancesList = list() 
-                
-                
+                        self.impedances = impedances
+                impedancesList = list()
+
+
                 class WardOut(object):
-                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float, vm_pu: float):          
+                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float, vm_pu: float):
                         self.name = name
                         self.id = id
-                        self.p_mw = p_mw 
-                        self.q_mvar = q_mvar 
-                        self.vm_pu = vm_pu 
-                       
+                        self.p_mw = p_mw
+                        self.q_mvar = q_mvar
+                        self.vm_pu = vm_pu
+
                 class WardsOut(object):
                     def __init__(self, wards: List[WardOut]):
-                        self.wards = wards              
-                wardsList = list() 
-                
-                
+                        self.wards = wards
+                wardsList = list()
+
+
                 class ExtendedWardOut(object):
-                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float, vm_pu: float):          
-                        self.name = name                        
-                        self.id = id
-                        self.p_mw = p_mw 
-                        self.q_mvar = q_mvar 
-                        self.vm_pu = vm_pu 
-                       
-                class ExtendedWardsOut(object):
-                    def __init__(self, extendedwards: List[ExtendedWardOut]):
-                        self.extendedwards = extendedwards              
-                extendedwardsList = list() 
-                
-                
-                class MotorOut(object):
-                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float):          
+                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float, vm_pu: float):
                         self.name = name
                         self.id = id
-                        self.p_mw = p_mw 
-                        self.q_mvar = q_mvar 
-                       
-                       
+                        self.p_mw = p_mw
+                        self.q_mvar = q_mvar
+                        self.vm_pu = vm_pu
+
+                class ExtendedWardsOut(object):
+                    def __init__(self, extendedwards: List[ExtendedWardOut]):
+                        self.extendedwards = extendedwards
+                extendedwardsList = list()
+
+
+                class MotorOut(object):
+                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float):
+                        self.name = name
+                        self.id = id
+                        self.p_mw = p_mw
+                        self.q_mvar = q_mvar
+
+
                 class MotorsOut(object):
                     def __init__(self, motors: List[MotorOut]):
-                        self.motors = motors              
+                        self.motors = motors
                 motorsList = list()
 
                 class SVCOut(object):
-                    def __init__(self, name: str, id:str, thyristor_firing_angle_degree: float, x_ohm: float, q_mvar: float, vm_pu: float, va_degree: float):          
+                    def __init__(self, name: str, id:str, thyristor_firing_angle_degree: float, x_ohm: float, q_mvar: float, vm_pu: float, va_degree: float):
                         self.name = name
                         self.id = id
-                        self.thyristor_firing_angle_degree = thyristor_firing_angle_degree 
-                        self.x_ohm = x_ohm   
+                        self.thyristor_firing_angle_degree = thyristor_firing_angle_degree
+                        self.x_ohm = x_ohm
                         self.q_mvar = q_mvar
                         self.vm_pu = vm_pu
-                        self.va_degree = va_degree      
-                       
+                        self.va_degree = va_degree
+
                 class SVCsOut(object):
                     def __init__(self, svcs: List[SVCOut]):
-                        self.svcs = svcs              
+                        self.svcs = svcs
                 SVCsList = list()
 
                 class TCSCOut(object):
-                    def __init__(self, name: str, id:str, thyristor_firing_angle_degree: float, x_ohm: float, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, p_l_mw: float, q_l_mvar: float, vm_from_pu: float, va_from_degree: float, vm_to_pu: float, va_to_degree: float ):          
+                    def __init__(self, name: str, id:str, thyristor_firing_angle_degree: float, x_ohm: float, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, p_l_mw: float, q_l_mvar: float, vm_from_pu: float, va_from_degree: float, vm_to_pu: float, va_to_degree: float ):
                         self.name = name
                         self.id = id
-                        self.thyristor_firing_angle_degree = thyristor_firing_angle_degree 
+                        self.thyristor_firing_angle_degree = thyristor_firing_angle_degree
                         self.x_ohm = x_ohm
-                        self.p_from_mw = p_from_mw 
+                        self.p_from_mw = p_from_mw
                         self.q_from_mvar = q_from_mvar
-                        self.p_to_mw = p_to_mw 
+                        self.p_to_mw = p_to_mw
                         self.q_to_mvar = q_to_mvar
-                        self.p_l_mw = p_l_mw 
+                        self.p_l_mw = p_l_mw
                         self.q_l_mvar = q_l_mvar
-                        self.vm_from_pu = vm_from_pu 
+                        self.vm_from_pu = vm_from_pu
                         self.va_from_degree = va_from_degree
-                        self.vm_to_pu = vm_to_pu 
-                        self.va_to_degree = va_to_degree                        
-                       
+                        self.vm_to_pu = vm_to_pu
+                        self.va_to_degree = va_to_degree
+
                 class TCSCsOut(object):
                     def __init__(self, tcscs: List[TCSCOut]):
-                        self.tcscs = tcscs              
+                        self.tcscs = tcscs
                 TCSCsList = list()
 
-                
+
                 class SSCOut(object):
-                    def __init__(self, name: str, id:str, q_mvar: float, vm_internal_pu: float, va_internal_degree: float, vm_pu: float, va_degree: float):          
+                    def __init__(self, name: str, id:str, q_mvar: float, vm_internal_pu: float, va_internal_degree: float, vm_pu: float, va_degree: float):
                         self.name = name
                         self.id = id
-                        self.q_mvar = q_mvar 
+                        self.q_mvar = q_mvar
                         self.vm_internal_pu = vm_internal_pu
                         self.va_internal_degree = va_internal_degree
                         self.vm_pu = vm_pu
-                        self.va_degree = va_degree                       
-                       
+                        self.va_degree = va_degree
+
                 class SSCsOut(object):
                     def __init__(self, sscs: List[SSCOut]):
-                        self.sscs = sscs              
+                        self.sscs = sscs
                 sscsList = list()
-                
-                
-                
+
+
+
                 class StorageOut(object):
-                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float):          
+                    def __init__(self, name: str, id:str, p_mw: float, q_mvar: float):
                         self.name = name
                         self.id = id
-                        self.p_mw = p_mw 
-                        self.q_mvar = q_mvar 
-                       
-                       
+                        self.p_mw = p_mw
+                        self.q_mvar = q_mvar
+
+
                 class StoragesOut(object):
                     def __init__(self, storages: List[StorageOut]):
-                        self.storages = storages              
-                storagesList = list() 
-                
-                
+                        self.storages = storages
+                storagesList = list()
+
+
                 class DClineOut(object):
-                    def __init__(self, name: str, id:str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, pl_mw: float, vm_from_pu: float, va_from_degree: float, vm_to_pu: float, va_to_degree: float):          
+                    def __init__(self, name: str, id:str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, pl_mw: float, vm_from_pu: float, va_from_degree: float, vm_to_pu: float, va_to_degree: float):
                         self.name = name
                         self.id = id
-                        self.p_from_mw = p_from_mw 
-                        self.q_from_mvar = q_from_mvar 
-                        self.p_to_mw = p_to_mw 
+                        self.p_from_mw = p_from_mw
+                        self.q_from_mvar = q_from_mvar
+                        self.p_to_mw = p_to_mw
                         self.q_to_mvar = q_to_mvar
-                        self.pl_mw = pl_mw                       
-                        self.vm_from_pu = vm_from_pu 
-                        self.va_from_degree = va_from_degree 
-                        self.vm_to_pu = vm_to_pu 
-                        self.va_to_degree = va_to_degree                           
-                                                                    
+                        self.pl_mw = pl_mw
+                        self.vm_from_pu = vm_from_pu
+                        self.va_from_degree = va_from_degree
+                        self.vm_to_pu = vm_to_pu
+                        self.va_to_degree = va_to_degree
+
                 class DClinesOut(object):
                     def __init__(self, dclines: List[DClineOut]):
-                        self.dclines = dclines              
+                        self.dclines = dclines
                 dclinesList = list()
-                
+
                 class DcBusOut(object):
-                    def __init__(self, name: str, id: str, vm_pu: float, p_mw: float):          
+                    def __init__(self, name: str, id: str, vm_pu: float, p_mw: float):
                         self.name = name
                         self.id = id
                         self.vm_pu = vm_pu
                         self.p_mw = p_mw
-                       
+
                 class DcBusesOut(object):
                     def __init__(self, dcbuses: List[DcBusOut]):
-                        self.dcbuses = dcbuses              
+                        self.dcbuses = dcbuses
                 dcbusesList = list()
-                
+
                 class LoadDcOut(object):
-                    def __init__(self, name: str, id: str, p_mw: float):          
+                    def __init__(self, name: str, id: str, p_mw: float):
                         self.name = name
                         self.id = id
                         self.p_mw = p_mw
-                       
+
                 class LoadsDcOut(object):
                     def __init__(self, loadsdc: List[LoadDcOut]):
-                        self.loadsdc = loadsdc              
+                        self.loadsdc = loadsdc
                 loadsdcList = list()
-                
+
                 class SourceDcOut(object):
-                    def __init__(self, name: str, id: str, vm_pu: float, p_mw: float):          
+                    def __init__(self, name: str, id: str, vm_pu: float, p_mw: float):
                         self.name = name
                         self.id = id
                         self.vm_pu = vm_pu
                         self.p_mw = p_mw
-                       
+
                 class SourcesDcOut(object):
                     def __init__(self, sourcesdc: List[SourceDcOut]):
-                        self.sourcesdc = sourcesdc              
+                        self.sourcesdc = sourcesdc
                 sourcesdcList = list()
-                
+
                 class SwitchOut(object):
                     def __init__(self, name: str, id: str, closed: bool, i_ka: float,
                                  p_from_mw: float = 0.0, q_from_mvar: float = 0.0,
@@ -8758,38 +8758,38 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         self.p_to_mw = p_to_mw
                         self.q_to_mvar = q_to_mvar
                         self.loading_percent = loading_percent
-                       
+
                 class SwitchesOut(object):
                     def __init__(self, switches: List[SwitchOut]):
-                        self.switches = switches              
+                        self.switches = switches
                 switchesList = list()
-                
+
                 class VSCOut(object):
-                    def __init__(self, name: str, id: str, p_mw: float, vm_pu: float):          
+                    def __init__(self, name: str, id: str, p_mw: float, vm_pu: float):
                         self.name = name
                         self.id = id
                         self.p_mw = p_mw
                         self.vm_pu = vm_pu
-                       
+
                 class VSCsOut(object):
                     def __init__(self, vscs: List[VSCOut]):
-                        self.vscs = vscs              
+                        self.vscs = vscs
                 vscsList = list()
-                
+
                 class B2bVSCOut(object):
-                    def __init__(self, name: str, id: str, p_mw: float, vm1_pu: float, vm2_pu: float):          
+                    def __init__(self, name: str, id: str, p_mw: float, vm1_pu: float, vm2_pu: float):
                         self.name = name
                         self.id = id
                         self.p_mw = p_mw
                         self.vm1_pu = vm1_pu
                         self.vm2_pu = vm2_pu
-                       
+
                 class B2bVSCsOut(object):
                     def __init__(self, b2bvscs: List[B2bVSCOut]):
-                        self.b2bvscs = b2bvscs              
-                b2bvscsList = list() 
-                
-                
+                        self.b2bvscs = b2bvscs
+                b2bvscsList = list()
+
+
                 #Bus
                 for index, row in net.res_bus.iterrows():
                     p_mw = row['p_mw']
@@ -8836,84 +8836,84 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         pf_nodal=pf_nodal, q_p_nodal=q_p_nodal,
                         vm_kv=_vm_kv,
                     )
-                    busbarList.append(busbar) 
+                    busbarList.append(busbar)
                     busbars = BusbarsOut(busbars = busbarList)
-                
+
                 #Line
                 if(net.res_line.empty):
-                        result = {**busbars.__dict__}                  
-                else:                    
-                        for index, row in net.res_line.iterrows():    
-                            line = LineOut(name=net.line._get_value(index, 'name'), id = net.line._get_value(index, 'id'), p_from_mw=row['p_from_mw'], q_from_mvar=row['q_from_mvar'], p_to_mw=row['p_to_mw'], q_to_mvar=row['q_to_mvar'], i_from_ka=row['i_from_ka'], i_to_ka=row['i_to_ka'], loading_percent=row['loading_percent'])        
-                            linesList.append(line) 
+                        result = {**busbars.__dict__}
+                else:
+                        for index, row in net.res_line.iterrows():
+                            line = LineOut(name=net.line._get_value(index, 'name'), id = net.line._get_value(index, 'id'), p_from_mw=row['p_from_mw'], q_from_mvar=row['q_from_mvar'], p_to_mw=row['p_to_mw'], q_to_mvar=row['q_to_mvar'], i_from_ka=row['i_from_ka'], i_to_ka=row['i_to_ka'], loading_percent=row['loading_percent'])
+                            linesList.append(line)
                             lines = LinesOut(lines = linesList)
-                            
-                            result = {**busbars.__dict__, **lines.__dict__} #łączenie dwóch dictionaries                        
-                     
-                
+
+                            result = {**busbars.__dict__, **lines.__dict__} #łączenie dwóch dictionaries
+
+
                 #External Grid
                 if(net.res_ext_grid.empty):
                     pass
-                else:                    
-                        for index, row in net.res_ext_grid.iterrows():    
-                            externalgrid = ExternalGridOut(name=net.ext_grid._get_value(index, 'name'), id = net.ext_grid._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'], pf = row['p_mw']/math.sqrt(math.pow(row['p_mw'],2)+math.pow(row['q_mvar'],2)), q_p=row['q_mvar']/row['p_mw'])        
-                            externalgridsList.append(externalgrid) 
-                            externalgrids = ExternalGridsOut(externalgrids = externalgridsList) 
-                        result = {**result, **externalgrids.__dict__}          
-                             
+                else:
+                        for index, row in net.res_ext_grid.iterrows():
+                            externalgrid = ExternalGridOut(name=net.ext_grid._get_value(index, 'name'), id = net.ext_grid._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'], pf = row['p_mw']/math.sqrt(math.pow(row['p_mw'],2)+math.pow(row['q_mvar'],2)), q_p=row['q_mvar']/row['p_mw'])
+                            externalgridsList.append(externalgrid)
+                            externalgrids = ExternalGridsOut(externalgrids = externalgridsList)
+                        result = {**result, **externalgrids.__dict__}
+
                 try:
                     net._electrisim_psc_results = _electrisim_build_psc_results(net)
                 except Exception as _psc_ex:
                     print(f"[PlantSupervisoryController] results error: {_psc_ex}")
                     net._electrisim_psc_results = []
                 _electrisim_ssc_equivalent_results(net)
-                #Generator         
+                #Generator
                 if(net.res_gen.empty):
                     pass
-                else:                    
-                        for index, row in net.res_gen.iterrows():    
-                            generator = GeneratorOut(name=net.gen._get_value(index, 'name'), id = net.gen._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'], va_degree=row['va_degree'], vm_pu=row['vm_pu'])        
-                            generatorsList.append(generator) 
+                else:
+                        for index, row in net.res_gen.iterrows():
+                            generator = GeneratorOut(name=net.gen._get_value(index, 'name'), id = net.gen._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'], va_degree=row['va_degree'], vm_pu=row['vm_pu'])
+                            generatorsList.append(generator)
                             generators = GeneratorsOut(generators = generatorsList)
-                        
+
                         result = {**result, **generators.__dict__}
-                        
-                #Static Generator                     
+
+                #Static Generator
                 if(net.res_sgen.empty):
                     pass
-                else:                    
-                        for index, row in net.res_sgen.iterrows():    
-                            staticgenerator = StaticGeneratorOut(name=net.sgen._get_value(index, 'name'), id = net.sgen._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'])        
-                            staticgeneratorsList.append(staticgenerator) 
+                else:
+                        for index, row in net.res_sgen.iterrows():
+                            staticgenerator = StaticGeneratorOut(name=net.sgen._get_value(index, 'name'), id = net.sgen._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'])
+                            staticgeneratorsList.append(staticgenerator)
                             staticgenerators = StaticGeneratorsOut(staticgenerators = staticgeneratorsList)
-                        
+
                         result = {**result, **staticgenerators.__dict__}
-                        
-                        
-                
-                #Asymmetric Static Generator                     
+
+
+
+                #Asymmetric Static Generator
                 if(net.res_asymmetric_sgen.empty):
                     pass
                 else:
                         available_columns = net.res_asymmetric_sgen.columns.tolist()
-                        
+
                         # Check if phase-specific columns exist
                         has_phase_specific = all(col in available_columns for col in ['p_a_mw', 'q_a_mvar', 'p_b_mw', 'q_b_mvar', 'p_c_mw', 'q_c_mvar'])
                         has_aggregate = all(col in available_columns for col in ['p_mw', 'q_mvar'])
-                        
+
                         if has_phase_specific:
                             # Use phase-specific results if available
-                            for index, row in net.res_asymmetric_sgen.iterrows():    
+                            for index, row in net.res_asymmetric_sgen.iterrows():
                                 asymmetricstaticgenerator = AsymmetricStaticGeneratorOut(
-                                    name=net.asymmetric_sgen._get_value(index, 'name'), 
-                                    id=net.asymmetric_sgen._get_value(index, 'id'), 
-                                    p_a_mw=row['p_a_mw'], 
-                                    q_a_mvar=row['q_a_mvar'], 
-                                    p_b_mw=row['p_b_mw'], 
-                                    q_b_mvar=row['q_b_mvar'], 
-                                    p_c_mw=row['p_c_mw'], 
+                                    name=net.asymmetric_sgen._get_value(index, 'name'),
+                                    id=net.asymmetric_sgen._get_value(index, 'id'),
+                                    p_a_mw=row['p_a_mw'],
+                                    q_a_mvar=row['q_a_mvar'],
+                                    p_b_mw=row['p_b_mw'],
+                                    q_b_mvar=row['q_b_mvar'],
+                                    p_c_mw=row['p_c_mw'],
                                     q_c_mvar=row['q_c_mvar']
-                                )        
+                                )
                                 asymmetricstaticgeneratorsList.append(asymmetricstaticgenerator)
                         elif has_aggregate:
                             # If only aggregate results available, distribute based on input phase distribution
@@ -8925,15 +8925,15 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                                 q_a_input = float(net.asymmetric_sgen._get_value(index, 'q_a_mvar'))
                                 q_b_input = float(net.asymmetric_sgen._get_value(index, 'q_b_mvar'))
                                 q_c_input = float(net.asymmetric_sgen._get_value(index, 'q_c_mvar'))
-                                
+
                                 # Calculate total input power for distribution
                                 p_total_input = abs(p_a_input) + abs(p_b_input) + abs(p_c_input)
                                 q_total_input = abs(q_a_input) + abs(q_b_input) + abs(q_c_input)
-                                
+
                                 # Get aggregate results
                                 p_total = float(row['p_mw'])
                                 q_total = float(row['q_mvar'])
-                                
+
                                 # Distribute results proportionally based on input phase distribution
                                 if p_total_input > 0:
                                     p_a_mw = p_total * (abs(p_a_input) / p_total_input)
@@ -8944,7 +8944,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                                     p_a_mw = p_total / 3.0
                                     p_b_mw = p_total / 3.0
                                     p_c_mw = p_total / 3.0
-                                
+
                                 if q_total_input > 0:
                                     q_a_mvar = q_total * (abs(q_a_input) / q_total_input)
                                     q_b_mvar = q_total * (abs(q_b_input) / q_total_input)
@@ -8954,27 +8954,27 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                                     q_a_mvar = q_total / 3.0
                                     q_b_mvar = q_total / 3.0
                                     q_c_mvar = q_total / 3.0
-                                
+
                                 asymmetricstaticgenerator = AsymmetricStaticGeneratorOut(
-                                    name=net.asymmetric_sgen._get_value(index, 'name'), 
-                                    id=net.asymmetric_sgen._get_value(index, 'id'), 
-                                    p_a_mw=p_a_mw, 
-                                    q_a_mvar=q_a_mvar, 
-                                    p_b_mw=p_b_mw, 
-                                    q_b_mvar=q_b_mvar, 
-                                    p_c_mw=p_c_mw, 
+                                    name=net.asymmetric_sgen._get_value(index, 'name'),
+                                    id=net.asymmetric_sgen._get_value(index, 'id'),
+                                    p_a_mw=p_a_mw,
+                                    q_a_mvar=q_a_mvar,
+                                    p_b_mw=p_b_mw,
+                                    q_b_mvar=q_b_mvar,
+                                    p_c_mw=p_c_mw,
                                     q_c_mvar=q_c_mvar
-                                )        
+                                )
                                 asymmetricstaticgeneratorsList.append(asymmetricstaticgenerator)
                         else:
                             print(f"Warning: res_asymmetric_sgen has unexpected column structure. Available columns: {available_columns}")
                             pass
-                        
+
                         if asymmetricstaticgeneratorsList:
                             asymmetricstaticgenerators = AsymmetricStaticGeneratorsOut(asymmetricstaticgenerators = asymmetricstaticgeneratorsList)
                             result = {**result, **asymmetricstaticgenerators.__dict__}
-                        
-               
+
+
                 # Transformer — one JSON row per net.trafo (frontend updates every 2W trafo on the diagram).
                 # net.res_trafo can omit rows (out-of-service, unsupplied, etc.); iterating only res_trafo left those shapes without results.
                 if not net.trafo.empty:
@@ -9085,14 +9085,14 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                     if transformers3WList:
                         transformers3W = Transformers3WOut(transformers3W=transformers3WList)
                         result = {**result, **transformers3W.__dict__}
-               
-               
 
-                
+
+
+
                 #Shunt reactor
                 if(net.res_shunt.empty):
                     pass
-                else:                    
+                else:
                         for index, row in net.res_shunt.iterrows():
                             #if (row['q_mvar'] >= 0):
                             if (net.shunt._get_value(index, 'typ') == 'shuntreactor'):
@@ -9111,56 +9111,56 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                                     step=step_pf, max_step=max_pf,
                                 )
                                 shuntsList.append(shunt)
-                                shunts = ShuntsOut(shunts = shuntsList) 
-                                result = {**result, **shunts.__dict__}  
-                        
+                                shunts = ShuntsOut(shunts = shuntsList)
+                                result = {**result, **shunts.__dict__}
+
                 #Capacitor
                 if(net.res_shunt.empty):
                     pass
-                else:                    
-                        for index, row in net.res_shunt.iterrows(): 
+                else:
+                        for index, row in net.res_shunt.iterrows():
                             if (net.shunt._get_value(index, 'typ') == 'capacitor'):  # q is always negative for capacitor
-                                capacitor = CapacitorOut(name=net.shunt._get_value(index, 'name'), id = net.shunt._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'], vm_pu = row['vm_pu'])        
-                                capacitorsList.append(capacitor) 
-                                capacitors = CapacitorsOut(capacitors = capacitorsList) 
-                                result = {**result, **capacitors.__dict__}  
-                
-               
+                                capacitor = CapacitorOut(name=net.shunt._get_value(index, 'name'), id = net.shunt._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'], vm_pu = row['vm_pu'])
+                                capacitorsList.append(capacitor)
+                                capacitors = CapacitorsOut(capacitors = capacitorsList)
+                                result = {**result, **capacitors.__dict__}
+
+
                 #Load
                 if(net.res_load.empty):
                     pass
-                else:                    
-                        for index, row in net.res_load.iterrows():    
-                            load = LoadOut(name=net.load._get_value(index, 'name'), id = net.load._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'])        
+                else:
+                        for index, row in net.res_load.iterrows():
+                            load = LoadOut(name=net.load._get_value(index, 'name'), id = net.load._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'])
                             # print(load)  # Comment out this debug line
-                            loadsList.append(load) 
+                            loadsList.append(load)
                             # print(loadsList)  # Comment out this debug line
-                            loads = LoadsOut(loads = loadsList) 
-                        result = {**result, **loads.__dict__}        
-                        
+                            loads = LoadsOut(loads = loadsList)
+                        result = {**result, **loads.__dict__}
+
                 #Asymmetric Load
                 if(net.res_asymmetric_load.empty):
                     pass
                 else:
                         available_columns = net.res_asymmetric_load.columns.tolist()
-                        
+
                         # Check if phase-specific columns exist
                         has_phase_specific = all(col in available_columns for col in ['p_a_mw', 'q_a_mvar', 'p_b_mw', 'q_b_mvar', 'p_c_mw', 'q_c_mvar'])
                         has_aggregate = all(col in available_columns for col in ['p_mw', 'q_mvar'])
-                        
+
                         if has_phase_specific:
                             # Use phase-specific results if available
-                            for index, row in net.res_asymmetric_load.iterrows():    
+                            for index, row in net.res_asymmetric_load.iterrows():
                                 asymmetricload = AsymmetricLoadOut(
-                                    name=net.asymmetric_load._get_value(index, 'name'), 
-                                    id=net.asymmetric_load._get_value(index, 'id'), 
-                                    p_a_mw=row['p_a_mw'], 
-                                    q_a_mvar=row['q_a_mvar'], 
-                                    p_b_mw=row['p_b_mw'], 
-                                    q_b_mvar=row['q_b_mvar'], 
-                                    p_c_mw=row['p_c_mw'], 
+                                    name=net.asymmetric_load._get_value(index, 'name'),
+                                    id=net.asymmetric_load._get_value(index, 'id'),
+                                    p_a_mw=row['p_a_mw'],
+                                    q_a_mvar=row['q_a_mvar'],
+                                    p_b_mw=row['p_b_mw'],
+                                    q_b_mvar=row['q_b_mvar'],
+                                    p_c_mw=row['p_c_mw'],
                                     q_c_mvar=row['q_c_mvar']
-                                )        
+                                )
                                 asymmetricloadsList.append(asymmetricload)
                         elif has_aggregate:
                             # If only aggregate results available, distribute based on input phase distribution
@@ -9172,15 +9172,15 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                                 q_a_input = float(net.asymmetric_load._get_value(index, 'q_a_mvar'))
                                 q_b_input = float(net.asymmetric_load._get_value(index, 'q_b_mvar'))
                                 q_c_input = float(net.asymmetric_load._get_value(index, 'q_c_mvar'))
-                                
+
                                 # Calculate total input power for distribution
                                 p_total_input = abs(p_a_input) + abs(p_b_input) + abs(p_c_input)
                                 q_total_input = abs(q_a_input) + abs(q_b_input) + abs(q_c_input)
-                                
+
                                 # Get aggregate results
                                 p_total = float(row['p_mw'])
                                 q_total = float(row['q_mvar'])
-                                
+
                                 # Distribute results proportionally based on input phase distribution
                                 if p_total_input > 0:
                                     p_a_mw = p_total * (abs(p_a_input) / p_total_input)
@@ -9191,7 +9191,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                                     p_a_mw = p_total / 3.0
                                     p_b_mw = p_total / 3.0
                                     p_c_mw = p_total / 3.0
-                                
+
                                 if q_total_input > 0:
                                     q_a_mvar = q_total * (abs(q_a_input) / q_total_input)
                                     q_b_mvar = q_total * (abs(q_b_input) / q_total_input)
@@ -9201,125 +9201,125 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                                     q_a_mvar = q_total / 3.0
                                     q_b_mvar = q_total / 3.0
                                     q_c_mvar = q_total / 3.0
-                                
+
                                 asymmetricload = AsymmetricLoadOut(
-                                    name=net.asymmetric_load._get_value(index, 'name'), 
-                                    id=net.asymmetric_load._get_value(index, 'id'), 
-                                    p_a_mw=p_a_mw, 
-                                    q_a_mvar=q_a_mvar, 
-                                    p_b_mw=p_b_mw, 
-                                    q_b_mvar=q_b_mvar, 
-                                    p_c_mw=p_c_mw, 
+                                    name=net.asymmetric_load._get_value(index, 'name'),
+                                    id=net.asymmetric_load._get_value(index, 'id'),
+                                    p_a_mw=p_a_mw,
+                                    q_a_mvar=q_a_mvar,
+                                    p_b_mw=p_b_mw,
+                                    q_b_mvar=q_b_mvar,
+                                    p_c_mw=p_c_mw,
                                     q_c_mvar=q_c_mvar
-                                )        
+                                )
                                 asymmetricloadsList.append(asymmetricload)
                         else:
                             print(f"Warning: res_asymmetric_load has unexpected column structure. Available columns: {available_columns}")
                             pass
-                        
+
                         if asymmetricloadsList:
-                            asymmetricloads = AsymmetricLoadsOut(asymmetricloads = asymmetricloadsList) 
-                            result = {**result, **asymmetricloads.__dict__}    
-                        
-                        
+                            asymmetricloads = AsymmetricLoadsOut(asymmetricloads = asymmetricloadsList)
+                            result = {**result, **asymmetricloads.__dict__}
+
+
                 #Impedance
                 if(net.res_impedance.empty):
                     pass
-                else:                    
-                        for index, row in net.res_impedance.iterrows():    
-                            impedance = ImpedanceOut(name=net.impedance._get_value(index, 'name'), id = net.impedance._get_value(index, 'id'), p_from_mw=row['p_from_mw'], q_from_mvar=row['q_from_mvar'], p_to_mw=row['p_to_mw'], q_to_mvar=row['q_to_mvar'], pl_mw=row['pl_mw'], ql_mvar=row['ql_mvar'], i_from_ka=row['i_from_ka'], i_to_ka=row['i_to_ka'])        
-                            impedancesList.append(impedance) 
-                            impedances = ImpedancesOut(impedances = impedancesList) 
-                        result = {**result, **impedances.__dict__} 
-                        
-                
+                else:
+                        for index, row in net.res_impedance.iterrows():
+                            impedance = ImpedanceOut(name=net.impedance._get_value(index, 'name'), id = net.impedance._get_value(index, 'id'), p_from_mw=row['p_from_mw'], q_from_mvar=row['q_from_mvar'], p_to_mw=row['p_to_mw'], q_to_mvar=row['q_to_mvar'], pl_mw=row['pl_mw'], ql_mvar=row['ql_mvar'], i_from_ka=row['i_from_ka'], i_to_ka=row['i_to_ka'])
+                            impedancesList.append(impedance)
+                            impedances = ImpedancesOut(impedances = impedancesList)
+                        result = {**result, **impedances.__dict__}
+
+
                 #Ward
                 if(net.res_ward.empty):
                     pass
-                else:                    
-                        for index, row in net.res_ward.iterrows():    
-                            ward = WardOut(name=net.ward._get_value(index, 'name'), id = net.ward._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'], vm_pu=row['vm_pu'])        
-                            wardsList.append(ward) 
-                            wards = WardsOut(wards = wardsList) 
-                        result = {**result, **wards.__dict__} 
-                        
-                        
+                else:
+                        for index, row in net.res_ward.iterrows():
+                            ward = WardOut(name=net.ward._get_value(index, 'name'), id = net.ward._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'], vm_pu=row['vm_pu'])
+                            wardsList.append(ward)
+                            wards = WardsOut(wards = wardsList)
+                        result = {**result, **wards.__dict__}
+
+
                 #Extended Ward
                 if(net.res_xward.empty):
                     pass
-                else:                    
-                        for index, row in net.res_xward.iterrows():    
-                            extendedward = ExtendedWardOut(name=net.xward._get_value(index, 'name'), id = net.xward._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'], vm_pu=row['vm_pu'])        
-                            extendedwardsList.append(extendedward) 
-                            extendedwards = ExtendedWardsOut(extendedwards = extendedwardsList) 
-                        result = {**result, **extendedwards.__dict__} 
-                        
-                        
+                else:
+                        for index, row in net.res_xward.iterrows():
+                            extendedward = ExtendedWardOut(name=net.xward._get_value(index, 'name'), id = net.xward._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'], vm_pu=row['vm_pu'])
+                            extendedwardsList.append(extendedward)
+                            extendedwards = ExtendedWardsOut(extendedwards = extendedwardsList)
+                        result = {**result, **extendedwards.__dict__}
+
+
                 #Motor
                 if(net.res_motor.empty):
                     pass
-                else:                    
-                        for index, row in net.res_motor.iterrows():    
-                            motor = MotorOut(name=net.motor._get_value(index, 'name'), id = net.motor._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'])        
-                            motorsList.append(motor) 
-                            motors = MotorsOut(motors = motorsList) 
-                        result = {**result, **motors.__dict__} 
-                        
+                else:
+                        for index, row in net.res_motor.iterrows():
+                            motor = MotorOut(name=net.motor._get_value(index, 'name'), id = net.motor._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'])
+                            motorsList.append(motor)
+                            motors = MotorsOut(motors = motorsList)
+                        result = {**result, **motors.__dict__}
+
                 #Storage
                 if(net.res_storage.empty):
                     pass
-                else:                    
-                        for index, row in net.res_storage.iterrows():    
-                            storage = StorageOut(name=net.storage._get_value(index, 'name'), id = net.storage._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'])        
-                            storagesList.append(storage) 
-                            storages = StoragesOut(storages = storagesList) 
+                else:
+                        for index, row in net.res_storage.iterrows():
+                            storage = StorageOut(name=net.storage._get_value(index, 'name'), id = net.storage._get_value(index, 'id'), p_mw=row['p_mw'], q_mvar=row['q_mvar'])
+                            storagesList.append(storage)
+                            storages = StoragesOut(storages = storagesList)
                         result = {**result, **storages.__dict__}
 
 
                 #SVC
-                try:                    
-                    for index, row in net.res_svc.iterrows():    
-                        svc = SVCOut(name=net.svc._get_value(index, 'name'), id = net.svc._get_value(index, 'id'), thyristor_firing_angle_degree=row['thyristor_firing_angle_degree'], x_ohm=row['x_ohm'], q_mvar=row['q_mvar'], vm_pu=row['vm_pu'], va_degree=row['va_degree'] )        
-                        SVCsList.append(svc) 
-                        svcs = SVCsOut(svcs = SVCsList) 
-                    result = {**result, **svcs.__dict__}
-                       
-                except AttributeError:  
-                    pass
-                except UnboundLocalError:
-                    pass
-                        
-                #TCSC   
                 try:
-                    for index, row in net.res_tcsc.iterrows():    
-                            tcsc = TCSCOut(name=net.tcsc._get_value(index, 'name'), id = net.tcsc._get_value(index, 'id'), thyristor_firing_angle_degree=row['thyristor_firing_angle_degree'], x_ohm=row['x_ohm'], p_from_mw=row['p_from_mw'], q_from_mvar=row['q_from_mvar'], p_to_mw=row['p_to_mw'], q_to_mvar=row['q_to_mvar'], p_l_mw=row['p_l_mw'], q_l_mvar=row['q_l_mvar'], vm_from_pu=row['vm_from_pu'], va_from_degree=row['va_from_degree'], vm_to_pu=row['vm_to_pu'], va_to_degree=row['va_to_degree']  )        
-                            TCSCsList.append(tcsc) 
-                            tcscs = TCSCsOut(tcscs = TCSCsList) 
-                    result = {**result, **tcscs.__dict__} 
-                     
-                except AttributeError:  
+                    for index, row in net.res_svc.iterrows():
+                        svc = SVCOut(name=net.svc._get_value(index, 'name'), id = net.svc._get_value(index, 'id'), thyristor_firing_angle_degree=row['thyristor_firing_angle_degree'], x_ohm=row['x_ohm'], q_mvar=row['q_mvar'], vm_pu=row['vm_pu'], va_degree=row['va_degree'] )
+                        SVCsList.append(svc)
+                        svcs = SVCsOut(svcs = SVCsList)
+                    result = {**result, **svcs.__dict__}
+
+                except AttributeError:
                     pass
                 except UnboundLocalError:
                     pass
 
-                                               
+                #TCSC
+                try:
+                    for index, row in net.res_tcsc.iterrows():
+                            tcsc = TCSCOut(name=net.tcsc._get_value(index, 'name'), id = net.tcsc._get_value(index, 'id'), thyristor_firing_angle_degree=row['thyristor_firing_angle_degree'], x_ohm=row['x_ohm'], p_from_mw=row['p_from_mw'], q_from_mvar=row['q_from_mvar'], p_to_mw=row['p_to_mw'], q_to_mvar=row['q_to_mvar'], p_l_mw=row['p_l_mw'], q_l_mvar=row['q_l_mvar'], vm_from_pu=row['vm_from_pu'], va_from_degree=row['va_from_degree'], vm_to_pu=row['vm_to_pu'], va_to_degree=row['va_to_degree']  )
+                            TCSCsList.append(tcsc)
+                            tcscs = TCSCsOut(tcscs = TCSCsList)
+                    result = {**result, **tcscs.__dict__}
+
+                except AttributeError:
+                    pass
+                except UnboundLocalError:
+                    pass
+
+
                 #SSC
-                
+
                 #try:
-                #    for index, row in net.res_ssc.iterrows():    
-                #            ssc = SSCOut(name=net.ssc._get_value(index, 'name'), id = net.ssc._get_value(index, 'id'), q_mvar=row['q_mvar'], vm_internal_pu=row['vm_internal_pu'], va_internal_degree=row['va_internal_degree'], vm_pu=row['vm_pu'], va_degree=row['va_degree'])        
-                #            sscsList.append(ssc) 
-                #            sscs = SSCsOut(sscs = sscsList) 
+                #    for index, row in net.res_ssc.iterrows():
+                #            ssc = SSCOut(name=net.ssc._get_value(index, 'name'), id = net.ssc._get_value(index, 'id'), q_mvar=row['q_mvar'], vm_internal_pu=row['vm_internal_pu'], va_internal_degree=row['va_internal_degree'], vm_pu=row['vm_pu'], va_degree=row['va_degree'])
+                #            sscsList.append(ssc)
+                #            sscs = SSCsOut(sscs = sscsList)
                 #    result = {**result, **sscs.__dict__}
-                #except AttributeError:  
-                #SSC    print("no SSC in the model")  
-                     
+                #except AttributeError:
+                #SSC    print("no SSC in the model")
+
                 #SSC
                 if(net.res_ssc.empty):
                     pass
-                else:                    
-                    for index, row in net.res_ssc.iterrows():    
-                        ssc = SSCOut(name=net.ssc._get_value(index, 'name'), id = net.ssc._get_value(index, 'id'), q_mvar=row['q_mvar'], vm_internal_pu=row['vm_internal_pu'], va_internal_degree=row['va_internal_degree'], vm_pu=row['vm_pu'], va_degree=row['va_degree'])        
+                else:
+                    for index, row in net.res_ssc.iterrows():
+                        ssc = SSCOut(name=net.ssc._get_value(index, 'name'), id = net.ssc._get_value(index, 'id'), q_mvar=row['q_mvar'], vm_internal_pu=row['vm_internal_pu'], va_internal_degree=row['va_internal_degree'], vm_pu=row['vm_pu'], va_degree=row['va_degree'])
                         _ssc_info = (getattr(net, '_electrisim_ssc_info', None) or {}).get(int(index))
                         if _ssc_info:
                             ssc.model = _ssc_info.get('model')
@@ -9329,39 +9329,39 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                             ssc.at_q_limit = _ssc_info.get('at_q_limit')
                             if _ssc_info.get('controller'):
                                 ssc.controller = _ssc_info.get('controller')
-                        sscsList.append(ssc) 
-                        sscs = SSCsOut(sscs = sscsList) 
-                    result = {**result, **sscs.__dict__}                    
-                       
-                                        
+                        sscsList.append(ssc)
+                        sscs = SSCsOut(sscs = sscsList)
+                    result = {**result, **sscs.__dict__}
+
+
                 #DC Bus
                 # pandapower names the DC bus tables bus_dc / res_bus_dc.
                 if(hasattr(net, 'res_bus_dc') and not net.res_bus_dc.empty):
-                    for index, row in net.res_bus_dc.iterrows():    
-                        dcbus = DcBusOut(name=net.bus_dc._get_value(index, 'name'), id=_dc_elem_id(net.bus_dc, index), vm_pu=row['vm_pu'], p_mw=row['p_mw'])        
-                        dcbusesList.append(dcbus) 
-                        dcbuses = DcBusesOut(dcbuses = dcbusesList) 
+                    for index, row in net.res_bus_dc.iterrows():
+                        dcbus = DcBusOut(name=net.bus_dc._get_value(index, 'name'), id=_dc_elem_id(net.bus_dc, index), vm_pu=row['vm_pu'], p_mw=row['p_mw'])
+                        dcbusesList.append(dcbus)
+                        dcbuses = DcBusesOut(dcbuses = dcbusesList)
                     result = {**result, **dcbuses.__dict__}
-                
+
                 #Load DC
                 if(hasattr(net, 'res_load_dc') and not net.res_load_dc.empty):
-                    for index, row in net.res_load_dc.iterrows():    
-                        loaddc = LoadDcOut(name=net.load_dc._get_value(index, 'name'), id=_dc_elem_id(net.load_dc, index), p_mw=row['p_dc_mw'])        
-                        loadsdcList.append(loaddc) 
-                        loadsdc = LoadsDcOut(loadsdc = loadsdcList) 
+                    for index, row in net.res_load_dc.iterrows():
+                        loaddc = LoadDcOut(name=net.load_dc._get_value(index, 'name'), id=_dc_elem_id(net.load_dc, index), p_mw=row['p_dc_mw'])
+                        loadsdcList.append(loaddc)
+                        loadsdc = LoadsDcOut(loadsdc = loadsdcList)
                     result = {**result, **loadsdc.__dict__}
-                
+
                 #Source DC
                 if(hasattr(net, 'res_source_dc') and not net.res_source_dc.empty):
-                    for index, row in net.res_source_dc.iterrows():    
-                        sourcedc = SourceDcOut(name=net.source_dc._get_value(index, 'name'), id=_dc_elem_id(net.source_dc, index), vm_pu=net.source_dc._get_value(index, 'vm_pu'), p_mw=row['p_dc_mw'])        
-                        sourcesdcList.append(sourcedc) 
-                        sourcesdc = SourcesDcOut(sourcesdc = sourcesdcList) 
+                    for index, row in net.res_source_dc.iterrows():
+                        sourcedc = SourceDcOut(name=net.source_dc._get_value(index, 'name'), id=_dc_elem_id(net.source_dc, index), vm_pu=net.source_dc._get_value(index, 'vm_pu'), p_mw=row['p_dc_mw'])
+                        sourcesdcList.append(sourcedc)
+                        sourcesdc = SourcesDcOut(sourcesdc = sourcesdcList)
                     result = {**result, **sourcesdc.__dict__}
-                
+
                 #Switch (net.res_switch: p_from_mw, q_from_mvar, p_to_mw, q_to_mvar, i_ka, loading_percent)
                 if(hasattr(net, 'res_switch') and not net.res_switch.empty):
-                    for index, row in net.res_switch.iterrows():    
+                    for index, row in net.res_switch.iterrows():
                         sw_name = net.switch._get_value(index, 'name')
                         sw_id = net.switch._get_value(index, 'id') if 'id' in net.switch.columns else str(index)
                         sw_closed = net.switch._get_value(index, 'closed') if 'closed' in net.switch.columns else True
@@ -9373,47 +9373,47 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                             p_to_mw=fpt, q_to_mvar=fqtf,
                             loading_percent=fld
                         )
-                        switchesList.append(switch) 
-                        switches = SwitchesOut(switches = switchesList) 
+                        switchesList.append(switch)
+                        switches = SwitchesOut(switches = switchesList)
                     result = {**result, **switches.__dict__}
-                
+
                 #VSC
                 if(hasattr(net, 'res_vsc') and not net.res_vsc.empty):
                     for index, row in net.res_vsc.iterrows():
                         vsc_name = net.vsc.at[index, 'name'] if 'name' in net.vsc.columns else f'VSC_{index}'
                         vsc_id = net.vsc.at[index, 'id'] if 'id' in net.vsc.columns else str(index)
-                        vsc = VSCOut(name=vsc_name, id=vsc_id, p_mw=row['p_mw'], vm_pu=row.get('vm_pu', 0.0))        
-                        vscsList.append(vsc) 
-                        vscs = VSCsOut(vscs = vscsList) 
+                        vsc = VSCOut(name=vsc_name, id=vsc_id, p_mw=row['p_mw'], vm_pu=row.get('vm_pu', 0.0))
+                        vscsList.append(vsc)
+                        vscs = VSCsOut(vscs = vscsList)
                     result = {**result, **vscs.__dict__}
-                
+
                 #B2B VSC
                 if(hasattr(net, 'res_b2b_vsc') and not net.res_b2b_vsc.empty):
-                    for index, row in net.res_b2b_vsc.iterrows():    
+                    for index, row in net.res_b2b_vsc.iterrows():
                         b2b_name = net.b2b_vsc.at[index, 'name'] if 'name' in net.b2b_vsc.columns else f'B2B_VSC_{index}'
                         b2b_id = net.b2b_vsc.at[index, 'id'] if 'id' in net.b2b_vsc.columns else str(index)
-                        b2bvsc = B2bVSCOut(name=b2b_name, id=b2b_id, p_mw=row['p_mw'], vm1_pu=row['vm1_pu'], vm2_pu=row['vm2_pu'])        
-                        b2bvscsList.append(b2bvsc) 
-                        b2bvscs = B2bVSCsOut(b2bvscs = b2bvscsList) 
+                        b2bvsc = B2bVSCOut(name=b2b_name, id=b2b_id, p_mw=row['p_mw'], vm1_pu=row['vm1_pu'], vm2_pu=row['vm2_pu'])
+                        b2bvscsList.append(b2bvsc)
+                        b2bvscs = B2bVSCsOut(b2bvscs = b2bvscsList)
                     result = {**result, **b2bvscs.__dict__}
-                
+
                 #DCLine (old HVDC link element - pp.create_dcline)
                 if(net.res_dcline.empty):
                     pass
-                else:                    
-                        for index, row in net.res_dcline.iterrows():    
-                            dcline = ImpedanceOut(name=net.dcline._get_value(index, 'name'), id = net.dcline._get_value(index, 'id'), p_from_mw=row['p_from_mw'], q_from_mvar=row['q_from_mvar'], p_to_mw=row['p_to_mw'], q_to_mvar=row['q_to_mvar'], pl_mw=row['pl_mw'], vm_from_pu=row['vm_from_pu'], va_from_degree=row['va_from_degree'], vm_to_pu=row['vm_to_pu'], va_to_degree=row['va_to_degree'] )        
-                            dclinesList.append(dcline) 
-                            dclines = ImpedancesOut(dclines = dclinesList) 
-                        result = {**result, **dclines.__dict__}         
-                
+                else:
+                        for index, row in net.res_dcline.iterrows():
+                            dcline = ImpedanceOut(name=net.dcline._get_value(index, 'name'), id = net.dcline._get_value(index, 'id'), p_from_mw=row['p_from_mw'], q_from_mvar=row['q_from_mvar'], p_to_mw=row['p_to_mw'], q_to_mvar=row['q_to_mvar'], pl_mw=row['pl_mw'], vm_from_pu=row['vm_from_pu'], va_from_degree=row['va_from_degree'], vm_to_pu=row['vm_to_pu'], va_to_degree=row['va_to_degree'] )
+                            dclinesList.append(dcline)
+                            dclines = ImpedancesOut(dclines = dclinesList)
+                        result = {**result, **dclines.__dict__}
+
                 # DC Grid Line (line_dc element - pp.create_line_dc)
                 # This is part of DC grid modeling (bus_dc + line_dc + vsc)
                 if hasattr(net, 'res_line_dc') and not net.res_line_dc.empty:
                     print(f"Processing res_line_dc results: {len(net.res_line_dc)} items")
-                    
+
                     class LineDcOut(object):
-                        def __init__(self, name: str, id: str, p_from_mw: float, p_to_mw: float, pl_mw: float, 
+                        def __init__(self, name: str, id: str, p_from_mw: float, p_to_mw: float, pl_mw: float,
                                      vm_from_pu: float, vm_to_pu: float, i_from_ka: float, i_to_ka: float, loading_percent: float):
                             self.name = name
                             self.id = id
@@ -9425,16 +9425,16 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                             self.i_from_ka = i_from_ka
                             self.i_to_ka = i_to_ka
                             self.loading_percent = loading_percent
-                    
+
                     class LineDcsOut(object):
                         def __init__(self, linedcs: List[LineDcOut]):
                             self.linedcs = linedcs
-                    
+
                     linedcsList = []
                     for index, row in net.res_line_dc.iterrows():
                         line_dc_name = net.line_dc.at[index, 'name'] if 'name' in net.line_dc.columns else f'LineDC_{index}'
                         line_dc_id = net.line_dc.at[index, 'id'] if 'id' in net.line_dc.columns else str(index)
-                        
+
                         linedc = LineDcOut(
                             name=line_dc_name,
                             id=line_dc_id,
@@ -9448,16 +9448,16 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                             loading_percent=row.get('loading_percent', 0.0)
                         )
                         linedcsList.append(linedc)
-                    
+
                     linedcs = LineDcsOut(linedcs=linedcsList)
                     result = {**result, **linedcs.__dict__}
                     print(f"Added {len(linedcsList)} line_dc results to response")
-                           
+
                 # Generate Python code if export is requested
                 if export_python and in_data and Busbars:
                     python_code = generate_pandapower_python_code(net, in_data, Busbars, algorithm, calculate_voltage_angles, init)
                     result['pandapower_python'] = python_code
-                
+
                 # Add tap control results to the response for frontend display
                 if tap_control_results:
                     result['tap_control_results'] = tap_control_results
@@ -9479,7 +9479,7 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         result['wind_turbine_dynamic_controller_results'] = wtc_dyn_results
                 except Exception as ctrl_ex:
                     print(f"[controllers export] summary build error: {ctrl_ex}")
-                
+
                 # Add any vm_pu validation warnings to the response
                 if hasattr(net, 'warnings') and net.warnings:
                     result['warnings'] = net.warnings
@@ -9521,9 +9521,9 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                         for pname, reason in park_skips.items()
                     ]
                     result['warnings'] = list(result.get('warnings') or []) + park_msgs
-                
+
                 #json.dumps - convert a subset of Python objects into a json string
-                #default: If specified, default should be a function that gets called for objects that can't otherwise be serialized. It should return a JSON encodable version of the object or raise a TypeError. If not specified, TypeError is raised. 
+                #default: If specified, default should be a function that gets called for objects that can't otherwise be serialized. It should return a JSON encodable version of the object or raise a TypeError. If not specified, TypeError is raised.
                 # OPTIMIZED: Removed indent=4, using compact separators for ~40% size reduction
                 # Sanitize NaN/Inf so the body is strict JSON (browser JSON.parse rejects NaN tokens).
                 response = json.dumps(
@@ -9531,13 +9531,13 @@ def powerflow(net, algorithm, calculate_voltage_angles, init, export_python=Fals
                     default=_json_serialize_default,
                     allow_nan=False,
                     separators=(',', ':'),
-                ) 
-            
+                )
+
                 sys.stdout = _orig_stdout
                 sys.stderr = _orig_stderr
                 print("Response to FRONTEND CORRECT")
 
-                return response  
+                return response
 
 
 def analyze_shortcircuit_input_data(in_data, case=None):
@@ -10029,38 +10029,38 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
     not_ready = _network_not_ready_error(net, "Short circuit")
     if not_ready:
         return not_ready
-    
+
     # Add diagnostic prints
     # Print key parameters
     # print("\nBus Data:")
     # print(net.bus)
-        
+
     # k is set from Ik" / the dialog value just before calc_sc, once the fault type is known.
-    
-    
+
+
     # print("\nShunt reactor Data:")
     # print(net.shunt)
-        
+
     # print("\nTransformer Data:")
     # print(net.trafo)
-    
+
     #print("\nThree-winding transformer Data:")
     # print(net.trafo3w)
-        
+
     #print("\nExternal Grid Data:")
     #print(net.ext_grid)
-    
+
     #print("\nLine Data:")
     #print(net.line)
-    
+
     #print(net.bus.isna().sum())          # Check buses
     #print(net.line.isna().sum())         # Check lines
     #print(net.trafo.isna().sum())        # Check transformers
     #print(net.load.isna().sum())         # Check loads
    # print(net.sgen.isna().sum())         # Check static generators
-  
+
     #print(net.line[net.line.isna().any(axis=1)])
-    
+
     isolated_buses = top.unsupplied_buses(net)
     if len(isolated_buses) > 0:
         isolated_refs = resolve_element_refs(net, 'bus', isolated_buses)
@@ -10090,12 +10090,12 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
 
     # No pandapower diagnostic here: its report only reached the server log and it ran several
     # load flows on every study. The failure path below runs it (on a copy) for the error report.
-    
-    
-    # Validate network before running calculations
-    #pp.runpp(net, calculate_voltage_angles=True)    
 
-    
+
+    # Validate network before running calculations
+    #pp.runpp(net, calculate_voltage_angles=True)
+
+
     # Extract short circuit parameters with defaults
     # Frontend sends: fault_type, fault_location, fault_impedance
     # According to Pandapower docs: fault=fault_type, case=calculation_case
@@ -10105,7 +10105,7 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
     bus = resolve_pp_fault_bus_indices(net, in_data, Busbars)
     if bus is not None and len(bus) == 1:
         bus = bus[0]
-    
+
     # Get other parameters
     lv_tol_percent = sc_lv_tol_percent(in_data)
     ip = True
@@ -10116,21 +10116,21 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
     r_fault_ohm = float(in_data.get('r_fault_ohm', 0.0))
     x_fault_ohm = float(in_data.get('x_fault_ohm', 0.0))
     inverse_y = in_data.get('inverse_y', False)
-    
+
     # Debug print to see what parameters are being passed
-    
+
     # Print Pandapower version for debugging
-    
+
     # Validate fault_type parameter - Pandapower expects specific values
     valid_fault_types = ['3ph', '2ph', '1ph']
     if fault_type not in valid_fault_types:
         fault_type = '3ph'  # Default to 3ph if invalid
-    
+
     # Validate case parameter
     valid_cases = ['max', 'min']
     if fault_location not in valid_cases:
         fault_location = 'max'  # Default to max if invalid
- 
+
 
     if fault_location == 'min':
         _no_min_power = sc_min_case_missing_grid_power(net)
@@ -10150,7 +10150,7 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
 
     try:
         # Use correct parameter mapping according to Pandapower documentation
-        
+
         # Call short circuit calculation with correct parameters including ip and ith.
         # IMPORTANT: branch_results=True is required to populate res_line_sc / res_trafo_sc / res_trafo3w_sc.
         # NOTE: return_all_currents=False (default) gives max/min per branch (simple index).
@@ -10237,26 +10237,26 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
                 f"Ik\", ip and Ith are unaffected.")
 
     except Exception as e:
-        
+
         # Capture the diagnostic output and process it
         import io
         import sys
-        
+
         # Capture stdout to get the diagnostic output
         captured_output = io.StringIO()
         old_stdout = sys.stdout
         sys.stdout = captured_output
-        
+
         try:
             # Run diagnostic again to capture the output
             pp.diagnostic(deepcopy(net))
         except Exception:
             pass
-        
+
         # Restore stdout
         sys.stdout = old_stdout
         diagnostic_output = captured_output.getvalue()
-        
+
         # Process the diagnostic output to extract structured information
         processed_diagnostic = process_short_circuit_diagnostic(diagnostic_output, net)
 
@@ -10265,7 +10265,7 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
         err_str = str(e).lower()
         if ('nan' in err_str and ('ybus' in err_str or 'calculation parameters' in err_str)) and in_data_full:
             invalid_params = analyze_shortcircuit_input_data(in_data_full, case=fault_location)
-        
+
         # Return a diagnostic response with both raw and processed data
         diagnostic_response = {
             "error": True,
@@ -10299,7 +10299,7 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
             diagnostic_response, default=_json_serialize_default, separators=(',', ':')
         )
     #print(net.res_line_sc) # nie uwzględniam ze względu na: Branch results are in beta mode and might not always be reliable, especially for transformers
-                
+
     #wyrzuciłem skss_mw bo wyskakiwał błąd przy zwarciu jednofazowym
     class BusbarOut(object):
         def __init__(self, name: str, id: str, ikss_ka: float, ip_ka: float, ith_ka: float, rk_ohm: float, xk_ohm: float,
@@ -10424,7 +10424,7 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
         print(f"Short Circuit: Processing {len(net.res_line_sc)} line SC results...")
         print(f"Short Circuit: net.line shape: {net.line.shape}")
         print(f"Short Circuit: net.res_line_sc index type: {type(net.res_line_sc.index)}")
-        
+
         # Check if we have a MultiIndex (happens with return_all_currents=True)
         if hasattr(net.res_line_sc.index, 'levels'):
             print(f"Short Circuit: WARNING - res_line_sc has MultiIndex, will group by branch")
@@ -10432,7 +10432,7 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
             res_line_sc_grouped = net.res_line_sc.groupby(level=0).max()
         else:
             res_line_sc_grouped = net.res_line_sc
-        
+
         lines_sc_list = []
         for idx, row in res_line_sc_grouped.iterrows():
             line_entry = {}
@@ -10454,7 +10454,7 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
                 _branch_entry_value(line_entry, col, val)
 
             lines_sc_list.append(line_entry)
-            
+
             # Log first line entry
             if len(lines_sc_list) == 1:
                 print(f"Short Circuit: First line SC entry with name/id: {line_entry}")
@@ -10467,7 +10467,7 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
         print(f"Short Circuit: Processing {len(net.res_trafo_sc)} transformer SC results...")
         print(f"Short Circuit: net.trafo shape: {net.trafo.shape}")
         print(f"Short Circuit: net.res_trafo_sc index type: {type(net.res_trafo_sc.index)}")
-        
+
         # Check if we have a MultiIndex (happens with return_all_currents=True)
         if hasattr(net.res_trafo_sc.index, 'levels'):
             print(f"Short Circuit: WARNING - res_trafo_sc has MultiIndex, will group by branch")
@@ -10475,7 +10475,7 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
             res_trafo_sc_grouped = net.res_trafo_sc.groupby(level=0).max()
         else:
             res_trafo_sc_grouped = net.res_trafo_sc
-        
+
         trafos_sc_list = []
         for idx, row in res_trafo_sc_grouped.iterrows():
             trafo_entry = {}
@@ -10494,7 +10494,7 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
                 _branch_entry_value(trafo_entry, col, val)
 
             trafos_sc_list.append(trafo_entry)
-            
+
             # Log first trafo entry
             if len(trafos_sc_list) == 1:
                 print(f"Short Circuit: First trafo SC entry: {trafo_entry}")
@@ -10505,14 +10505,14 @@ def shortcircuit(net, in_data, in_data_full=None, export_python=False, Busbars=N
     # Three-winding transformer short-circuit results (net.res_trafo3w_sc)
     if hasattr(net, "res_trafo3w_sc") and not net.res_trafo3w_sc.empty:
         print(f"Short Circuit: Processing {len(net.res_trafo3w_sc)} 3-winding transformer SC results...")
-        
+
         # Check if we have a MultiIndex (happens with return_all_currents=True)
         if hasattr(net.res_trafo3w_sc.index, 'levels'):
             print(f"Short Circuit: WARNING - res_trafo3w_sc has MultiIndex, will group by branch")
             res_trafo3w_sc_grouped = net.res_trafo3w_sc.groupby(level=0).max()
         else:
             res_trafo3w_sc_grouped = net.res_trafo3w_sc
-        
+
         trafos3w_sc_list = []
         for idx, row in res_trafo3w_sc_grouped.iterrows():
             trafo_entry = {}
@@ -10597,13 +10597,13 @@ def process_short_circuit_diagnostic(diagnostic_output, net):
         "convergence": {},
         "summary": {}
     }
-    
+
     lines = diagnostic_output.split('\n')
     current_section = None
-    
+
     for line in lines:
         line = line.strip()
-        
+
         # Detect sections
         if 'Checking for invalid_values' in line:
             current_section = 'invalid_values'
@@ -10615,7 +10615,7 @@ def process_short_circuit_diagnostic(diagnostic_output, net):
             current_section = 'isolated_buses'
         elif 'SUMMARY:' in line:
             current_section = 'summary'
-        
+
         # Process invalid values
         elif current_section == 'invalid_values' and ':' in line and '=' in line:
             # Parse lines like: "Invalid value found: 'trafo 0' with attribute 'vk_percent' = 0.0"
@@ -10627,18 +10627,18 @@ def process_short_circuit_diagnostic(diagnostic_output, net):
                         element_info = parts[1]  # e.g., "trafo 0"
                         element_parts = element_info.split()
                         element_type = element_parts[0]  # e.g., "trafo"
-                        
+
                         # Extract attribute and value
                         attr_part = line.split("attribute '")[1].split("'")[0]
                         value_part = line.split("= ")[1].split(" (")[0]
-                        
+
                         if element_type not in processed["invalid_values"]:
                             processed["invalid_values"][element_type] = []
-                        
+
                         # Get user-friendly name if available
                         element_index = int(element_parts[1]) if len(element_parts) > 1 else 0
                         display_name = get_element_display_name(net, element_type, element_index)
-                        
+
                         processed["invalid_values"][element_type].append(
                             f"{display_name}: {attr_part} = {value_part}"
                         )
@@ -10649,11 +10649,11 @@ def process_short_circuit_diagnostic(diagnostic_output, net):
                     if "general" not in processed["invalid_values"]:
                         processed["invalid_values"]["general"] = []
                     processed["invalid_values"]["general"].append(line)
-        
+
         # Process summary
         elif current_section == 'summary' and 'invalid values found' in line:
             processed["summary"]["invalid_values_count"] = line
-        
+
         # Process other error messages
         elif 'failed' in line.lower() or 'error' in line.lower():
             if "convergence" not in processed:
@@ -10661,8 +10661,8 @@ def process_short_circuit_diagnostic(diagnostic_output, net):
             if "errors" not in processed["convergence"]:
                 processed["convergence"]["errors"] = []
             processed["convergence"]["errors"].append(line)
-    
-    return processed 
+
+    return processed
 
 
 def _contingency_friendly_name(net, raw_name):
@@ -11165,7 +11165,7 @@ def optimalPowerFlow(net, opf_params):
     Returns:
         JSON response with optimal power flow results or error message
     """
-    
+
     solver_verbose_text = ""
 
     try:
@@ -11217,7 +11217,7 @@ def optimalPowerFlow(net, opf_params):
         dcline_cost_cp2 = opf_params.get('dcline_cost_cp2') or {}
         if not isinstance(dcline_cost_cp2, dict):
             dcline_cost_cp2 = {}
-        
+
         # Check for isolated buses
         not_ready = network_not_ready_message(net, 'Optimal power flow')
         if not_ready:
@@ -11229,7 +11229,7 @@ def optimalPowerFlow(net, opf_params):
             _iso_shown = ', '.join(_iso_names[:10]) + (f" (+{len(_iso_names) - 10} more)" if len(_iso_names) > 10 else '')
             raise ValueError(f"These buses are not supplied: {_iso_shown}. Connect them to the rest of the "
                              "network or take them out of service.")
-        
+
         # Ensure min/max p_mw columns exist before default cost setup (PWL uses these breakpoints)
         if 'min_p_mw' not in net.gen.columns:
             net.gen['min_p_mw'] = 0.0
@@ -11351,7 +11351,7 @@ def optimalPowerFlow(net, opf_params):
                     v = pd.to_numeric(net.dcline.loc[di, qcol], errors='coerce')
                     if pd.isna(v):
                         net.dcline.loc[di, qcol] = qdef
-        
+
         # Set up cost functions if specified and not already present
         if cost_function != 'none':
             setup_default_cost_functions(
@@ -11363,7 +11363,7 @@ def optimalPowerFlow(net, opf_params):
                 load_cost_cp1, load_cost_cp2,
                 dcline_cost_cp1, dcline_cost_cp2,
             )
-        
+
         # If an economic model was requested but no cost rows exist (edge case), fall back to polynomial gens.
         # Do NOT add costs when the user explicitly chose "none" — they expect no poly_cost / pwl_cost objective.
         if cost_function != 'none' and len(net.poly_cost) == 0 and len(net.pwl_cost) == 0:
@@ -11572,7 +11572,7 @@ def optimalPowerFlow(net, opf_params):
                     mn, mx = DEFAULT_OPF_VM_MIN, DEFAULT_OPF_VM_MAX
                 net.bus.at[bi, 'min_vm_pu'] = mn
                 net.bus.at[bi, 'max_vm_pu'] = mx
-        
+
         # Run optimal power flow based on type
         from pandapower.auxiliary import OPFNotConverged as _OPFNotConverged
 
@@ -11675,11 +11675,11 @@ def optimalPowerFlow(net, opf_params):
             if buf is not None:
                 solver_verbose_text = buf.getvalue()
             raise
-        
-        
+
+
     except Exception as e:
         from pandapower.auxiliary import OPFNotConverged
-        
+
         # Initialize diagnostic response
         exc_text = str(e)
         if isinstance(e, OPFNotConverged) or "did not converge" in exc_text.lower():
@@ -11693,18 +11693,18 @@ def optimalPowerFlow(net, opf_params):
                 "• Manually set **Initialization = flat** in the OPF dialog if you want to skip the first attempt.\n"
                 "• Ensure generators have sensible **min/max active power** (per-unit voltage setpoints near 1.0)."
             )
-        
+
         diagnostic_response = {
             "error": True,
             "message": "Optimal Power Flow calculation failed",
             "exception": exc_text,
             "diagnostic": {}
         }
-        
+
         # Try to get diagnostic information
         try:
             diag_result_dict = pp.diagnostic(deepcopy(net), report_style='detailed')
-            
+
             # Check for isolated buses
             isolated_buses = pp.topology.unsupplied_buses(net)
             if len(isolated_buses) > 0:
@@ -11715,68 +11715,68 @@ def optimalPowerFlow(net, opf_params):
                     diagnostic_response["diagnostic"]["isolated_buses"] = isolated_buses.tolist()
                 else:
                     diagnostic_response["diagnostic"]["isolated_buses"] = list(isolated_buses)
-            
+
             # Process diagnostic data to convert element indices to user-friendly names
             processed_diagnostic = process_diagnostic_data(net, diag_result_dict)
             # Merge processed diagnostic with isolated_buses (don't overwrite)
             diagnostic_response["diagnostic"].update(processed_diagnostic)
-                    
+
         except Exception as diag_error:
             pass
-        
+
         # If no specific diagnostic was found, include the original exception
         if not diagnostic_response["diagnostic"]:
             diagnostic_response["diagnostic"]["general_error"] = str(e)
 
         if solver_verbose_text.strip():
             diagnostic_response["solver_verbose_log"] = _truncate_solver_verbose_log(solver_verbose_text)
-        
+
         return _jsonify_safe(diagnostic_response)
-    
+
     # Build response with OPF results
     else:
         # Define output classes (similar to powerflow function)
         class BusbarOut(object):
-            def __init__(self, name: str, id: str, vm_pu: float, va_degree: float, p_mw: float, q_mvar: float, 
-                        pf: float, q_p: float, lam_p: float = 0.0, lam_q: float = 0.0):          
+            def __init__(self, name: str, id: str, vm_pu: float, va_degree: float, p_mw: float, q_mvar: float,
+                        pf: float, q_p: float, lam_p: float = 0.0, lam_q: float = 0.0):
                 self.name = name
                 self.id = id
                 self.vm_pu = vm_pu
-                self.va_degree = va_degree   
+                self.va_degree = va_degree
                 self.p_mw = p_mw
-                self.q_mvar = q_mvar  
+                self.q_mvar = q_mvar
                 self.pf = pf
                 self.q_p = q_p
                 self.lam_p = lam_p  # Lagrange multiplier for active power
                 self.lam_q = lam_q  # Lagrange multiplier for reactive power
-        
+
         class LineOut(object):
-            def __init__(self, name: str, id: str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, 
-                        i_from_ka: float, i_to_ka: float, loading_percent: float, mu_sf: float = 0.0, mu_st: float = 0.0):          
-                self.name = name 
-                self.id = id                      
+            def __init__(self, name: str, id: str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float,
+                        i_from_ka: float, i_to_ka: float, loading_percent: float, mu_sf: float = 0.0, mu_st: float = 0.0):
+                self.name = name
+                self.id = id
                 self.p_from_mw = p_from_mw
-                self.q_from_mvar = q_from_mvar 
-                self.p_to_mw = p_to_mw 
-                self.q_to_mvar = q_to_mvar            
-                self.i_from_ka = i_from_ka 
-                self.i_to_ka = i_to_ka               
+                self.q_from_mvar = q_from_mvar
+                self.p_to_mw = p_to_mw
+                self.q_to_mvar = q_to_mvar
+                self.i_from_ka = i_from_ka
+                self.i_to_ka = i_to_ka
                 self.loading_percent = loading_percent
                 self.mu_sf = mu_sf  # Shadow price for from-side flow limit
                 self.mu_st = mu_st  # Shadow price for to-side flow limit
-        
+
         class GeneratorOut(object):
             def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, va_degree: float, vm_pu: float,
-                        gen_cost: float = 0.0, marginal_cost: float = 0.0):          
+                        gen_cost: float = 0.0, marginal_cost: float = 0.0):
                 self.name = name
                 self.id = id
-                self.p_mw = p_mw 
-                self.q_mvar = q_mvar  
-                self.va_degree = va_degree 
+                self.p_mw = p_mw
+                self.q_mvar = q_mvar
+                self.va_degree = va_degree
                 self.vm_pu = vm_pu
                 self.gen_cost = gen_cost        # Total generation cost
                 self.marginal_cost = marginal_cost  # Marginal cost
-        
+
         # Similar classes for other components (simplified for space)
         class ExternalGridOut(object):
             def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, pf: float, q_p: float,
@@ -11789,7 +11789,7 @@ def optimalPowerFlow(net, opf_params):
                 self.q_p = q_p
                 self.gen_cost = gen_cost
                 self.marginal_cost = marginal_cost
-        
+
         class LoadOut(object):
             def __init__(self, name: str, id:str, p_mw: float, q_mvar: float,
                          gen_cost: float = 0.0, marginal_cost: float = 0.0):
@@ -11843,25 +11843,25 @@ def optimalPowerFlow(net, opf_params):
         loadsList = list()
         staticgeneratorsList = list()
         dclinesList = list()
-        
+
         # Process bus results with OPF-specific data
         for index, row in net.res_bus.iterrows():
             try:
                 bus_name = net.bus.loc[index, 'name']
                 bus_id = net.bus.loc[index, 'id'] if 'id' in net.bus.columns else str(index)
-                
+
                 # Get user-friendly name from stored mapping
                 user_friendly_name = getattr(net, 'user_friendly_names', {}).get(bus_name, bus_name)
-                
+
                 # Calculate power values
                 p_mw = row['p_mw'] if 'p_mw' in row else 0.0
                 q_mvar = row['q_mvar'] if 'q_mvar' in row else 0.0
-                
+
                 # Calculate power factor
                 s_mva = (p_mw**2 + q_mvar**2)**0.5
                 pf = p_mw / s_mva if s_mva > 0 else 0.0
                 q_p = q_mvar / p_mw if p_mw > 0 else 0.0
-                
+
                 # Get Lagrange multipliers if available
                 lam_p = 0.0
                 lam_q = 0.0
@@ -11869,7 +11869,7 @@ def optimalPowerFlow(net, opf_params):
                     if index in net.res_bus_opf.index:
                         lam_p = net.res_bus_opf.loc[index, 'lam_p'] if 'lam_p' in net.res_bus_opf.columns else 0.0
                         lam_q = net.res_bus_opf.loc[index, 'lam_q'] if 'lam_q' in net.res_bus_opf.columns else 0.0
-                
+
                 busbar = BusbarOut(
                     name=get_display_name(user_friendly_name, bus_name, 'Bus', index),
                     id=bus_id,
@@ -11883,19 +11883,19 @@ def optimalPowerFlow(net, opf_params):
                     lam_q=lam_q
                 )
                 busbarList.append(busbar)
-                
+
             except Exception as e:
                 continue
-        
+
         # Process line results with OPF-specific data
         for index, row in net.res_line.iterrows():
             try:
                 line_name = net.line.loc[index, 'name']
                 line_id = net.line.loc[index, 'id'] if 'id' in net.line.columns else str(index)
-                
+
                 # Get user-friendly name from stored mapping
                 user_friendly_name = getattr(net, 'user_friendly_names', {}).get(line_name, line_name)
-                
+
                 # Get shadow prices if available
                 mu_sf = 0.0
                 mu_st = 0.0
@@ -11903,7 +11903,7 @@ def optimalPowerFlow(net, opf_params):
                     if index in net.res_line_opf.index:
                         mu_sf = net.res_line_opf.loc[index, 'mu_sf'] if 'mu_sf' in net.res_line_opf.columns else 0.0
                         mu_st = net.res_line_opf.loc[index, 'mu_st'] if 'mu_st' in net.res_line_opf.columns else 0.0
-                
+
                 line = LineOut(
                     name=get_display_name(user_friendly_name, line_name, 'Line', index),
                     id=line_id,
@@ -11918,23 +11918,23 @@ def optimalPowerFlow(net, opf_params):
                     mu_st=mu_st
                 )
                 linesList.append(line)
-                
+
             except Exception as e:
                 continue
-        
+
         # Process generator results with OPF-specific data
         for index, row in net.res_gen.iterrows():
             try:
                 gen_name = net.gen.loc[index, 'name']
                 gen_id = net.gen.loc[index, 'id'] if 'id' in net.gen.columns else str(index)
-                
+
                 # Get user-friendly name from stored mapping
                 user_friendly_name = getattr(net, 'user_friendly_names', {}).get(gen_name, gen_name)
-                
+
                 # Calculate generation costs if available
                 gen_cost = 0.0
                 marginal_cost = 0.0
-                
+
                 # Get costs from poly_cost table
                 pc = net.poly_cost
                 if pc.empty:
@@ -11959,7 +11959,7 @@ def optimalPowerFlow(net, opf_params):
                     pw_c, pw_m = _opf_cost_from_pwl_net(net, index, 'gen', row['p_mw'])
                     gen_cost = pw_c
                     marginal_cost = pw_m
-                
+
                 generator = GeneratorOut(
                     name=get_display_name(user_friendly_name, gen_name, 'Generator', index),
                     id=gen_id,
@@ -11971,22 +11971,22 @@ def optimalPowerFlow(net, opf_params):
                     marginal_cost=marginal_cost
                 )
                 generatorsList.append(generator)
-                
+
             except Exception as e:
                 continue
-        
+
         # Process external grid results
         for index, row in net.res_ext_grid.iterrows():
             try:
                 ext_grid_name = net.ext_grid.loc[index, 'name']
                 ext_grid_id = net.ext_grid.loc[index, 'id'] if 'id' in net.ext_grid.columns else str(index)
-                
+
                 # Get user-friendly name from stored mapping
                 user_friendly_name = getattr(net, 'user_friendly_names', {}).get(ext_grid_name, ext_grid_name)
-                
+
                 p_mw = row['p_mw'] if 'p_mw' in row else 0.0
                 q_mvar = row['q_mvar'] if 'q_mvar' in row else 0.0
-                
+
                 # Calculate power factor
                 s_mva = (p_mw**2 + q_mvar**2)**0.5
                 pf = p_mw / s_mva if s_mva > 0 else 0.0
@@ -12016,7 +12016,7 @@ def optimalPowerFlow(net, opf_params):
                     pw_c, pw_m = _opf_cost_from_pwl_net(net, index, 'ext_grid', p_mw)
                     gen_cost = pw_c
                     marginal_cost = pw_m
-                
+
                 ext_grid = ExternalGridOut(
                     name=get_display_name(user_friendly_name, ext_grid_name, 'External Grid', index),
                     id=ext_grid_id,
@@ -12028,7 +12028,7 @@ def optimalPowerFlow(net, opf_params):
                     marginal_cost=marginal_cost,
                 )
                 externalgridsList.append(ext_grid)
-                
+
             except Exception as e:
                 continue
 
@@ -12077,7 +12077,7 @@ def optimalPowerFlow(net, opf_params):
                     ))
                 except Exception:
                     continue
-        
+
         # Static generator OPF results
         if hasattr(net, 'sgen') and not net.sgen.empty and hasattr(net, 'res_sgen') and not net.res_sgen.empty:
             for index, row in net.res_sgen.iterrows():
@@ -12126,10 +12126,10 @@ def optimalPowerFlow(net, opf_params):
             try:
                 load_name = net.load.loc[index, 'name']
                 load_id = net.load.loc[index, 'id'] if 'id' in net.load.columns else str(index)
-                
+
                 # Get user-friendly name from stored mapping
                 user_friendly_name = getattr(net, 'user_friendly_names', {}).get(load_name, load_name)
-                
+
                 p_mw = row['p_mw'] if 'p_mw' in row else 0.0
                 q_mvar = row['q_mvar'] if 'q_mvar' in row else 0.0
                 gen_cost = 0.0
@@ -12164,7 +12164,7 @@ def optimalPowerFlow(net, opf_params):
                     gen_cost=gen_cost,
                     marginal_cost=marginal_cost,
                 ))
-                
+
             except Exception as e:
                 continue
 
@@ -12217,7 +12217,7 @@ def optimalPowerFlow(net, opf_params):
                     ))
                 except Exception:
                     continue
-        
+
         # Create response dictionary
         response_data = {
             'busbars': [busbar.__dict__ for busbar in busbarList],
@@ -12229,7 +12229,7 @@ def optimalPowerFlow(net, opf_params):
             'staticgenerators': [sg.__dict__ for sg in staticgeneratorsList],
             'dclines': [dc.__dict__ for dc in dclinesList],
         }
-        
+
         # Add optimization results summary if available
         if hasattr(net, 'OPF_converged') and net.OPF_converged:
             response_data['opf_converged'] = True
@@ -12237,7 +12237,7 @@ def optimalPowerFlow(net, opf_params):
                 response_data['total_cost'] = float(net.res_cost)
         else:
             response_data['opf_converged'] = False
-        
+
         if solver_verbose_text.strip():
             response_data['solver_verbose_log'] = _truncate_solver_verbose_log(solver_verbose_text)
 
@@ -12700,21 +12700,21 @@ def parse_vector_group(vector_group):
     """
     if not vector_group or vector_group == 'None' or vector_group == '':
         return 'Dyn', 0
-    
+
     # Common vector group patterns
     import re
-    
+
     # Pattern to match vector groups with numbers (e.g., Dyn11, Yd5, Yy0)
     pattern = r'^([A-Za-z]+)(\d+)$'
     match = re.match(pattern, vector_group)
-    
+
     if match:
         base_group = match.group(1)
         phase_shift_number = int(match.group(2))
-        
+
         # Convert phase shift number to degrees (multiply by 30°)
         phase_shift_degrees = phase_shift_number * 30
-        
+
         return base_group, phase_shift_degrees
     else:
         # No number found, return as-is with 0 phase shift
@@ -12747,12 +12747,12 @@ def process_diagnostic_data(net, diag_result_dict):
     Process diagnostic data and convert element indices to user-friendly names
     """
     processed_diagnostic = {}
-    
+
     # Process invalid values
     if 'invalid_values' in diag_result_dict:
         processed_invalid = {}
         invalid_data = diag_result_dict['invalid_values']
-        
+
         # Handle different possible formats
         if isinstance(invalid_data, dict):
             for element_type, invalid_items in invalid_data.items():
@@ -12765,10 +12765,10 @@ def process_diagnostic_data(net, diag_result_dict):
                             parameter_name = item[1]
                             current_value = item[2]
                             constraint = item[3]
-                            
+
                             # Get user-friendly name based on element type
                             element_id = get_element_display_name(net, element_type, element_index)
-                            
+
                             # Create formatted message with element type and ID
                             element_type_display = element_type.capitalize()
                             if element_type == 'trafo':
@@ -12779,7 +12779,7 @@ def process_diagnostic_data(net, diag_result_dict):
                                 element_type_display = 'External Grid'
                             elif element_type == 'gen':
                                 element_type_display = 'Generator'
-                            
+
                             formatted_item = f"{element_type_display} {element_id}: {parameter_name} = {current_value} (constraint: {constraint})"
                             processed_items.append(formatted_item)
                         else:
@@ -12787,7 +12787,7 @@ def process_diagnostic_data(net, diag_result_dict):
                             processed_items.append(str(item))
                 else:
                     processed_items.append(str(invalid_items))
-                
+
                 processed_invalid[element_type] = processed_items
         elif isinstance(invalid_data, (list, tuple)):
             processed_items = []
@@ -12805,9 +12805,9 @@ def process_diagnostic_data(net, diag_result_dict):
             processed_invalid['general'] = processed_items
         else:
             processed_invalid['status'] = str(invalid_data)
-        
+
         processed_diagnostic['invalid_values'] = processed_invalid
-    
+
     # Process overload data
     if 'overload' in diag_result_dict:
         processed_overload = {}
@@ -12866,7 +12866,7 @@ def process_diagnostic_data(net, diag_result_dict):
             processed_overload['status'] = str(overload_data)
 
         processed_diagnostic['overload'] = processed_overload
-    
+
     # Process nominal voltage mismatches
     if 'nominal_voltages_dont_match' in diag_result_dict:
         processed_voltage = {}
@@ -12921,12 +12921,12 @@ def process_diagnostic_data(net, diag_result_dict):
             processed_voltage['status'] = str(voltage_data)
 
         processed_diagnostic['nominal_voltages_dont_match'] = processed_voltage
-    
+
     # Add other diagnostic data as-is
     for key, value in diag_result_dict.items():
         if key not in ['invalid_values', 'overload', 'nominal_voltages_dont_match']:
             processed_diagnostic[key] = value
-    
+
     return processed_diagnostic
 
 def _pp_element_table(net, element_type):
@@ -13024,21 +13024,21 @@ def controller_simulation(net, controller_params):
     Run controller simulation using pandapower control module
     Based on: https://pandapower.readthedocs.io/en/latest/control/run.html#pandapower.control.run_control
     """
-    
+
     # Try to import control module, but don't fail if not available
- 
+
     from pandapower.control import run_control
-    
+
     try:
         # Clear any existing controllers
         if hasattr(net, 'controller') and len(net.controller) > 0:
             net.controller = net.controller.drop(net.controller.index)
-        
+
         # Create controllers based on parameters
         controllers = []
-        
+
         # Use proper pandapower control module
-        
+
         # Voltage control using generator voltage setpoints
         if controller_params.get('voltage_control', False):
             for idx, gen in net.gen.iterrows():
@@ -13047,7 +13047,7 @@ def controller_simulation(net, controller_params):
                     # Note: This is a simplified controller - in a full implementation,
                     # you would use specific controller classes like VoltageController
                     pass
-        
+
         # Tap control using transformer tap positions
         if controller_params.get('tap_control', False):
             if len(net.trafo) > 0:
@@ -13056,14 +13056,14 @@ def controller_simulation(net, controller_params):
                     # Note: This is a simplified controller - in a full implementation,
                     # you would use specific controller classes like TapController
                     pass
-        
+
         # Run controller simulation using the proper run_control function
-        run_control(net, 
+        run_control(net,
                    max_iter=30,
                    continue_on_divergence=False,
                    check_each_level=True)
-        
-        
+
+
         # Prepare results
         class ControllerBusOut(object):
             def __init__(self, name: str, id: str, vm_pu: float, va_degree: float, p_mw: float, q_mvar: float):
@@ -13073,9 +13073,9 @@ def controller_simulation(net, controller_params):
                 self.va_degree = va_degree
                 self.p_mw = p_mw
                 self.q_mvar = q_mvar
-        
+
         class ControllerLineOut(object):
-            def __init__(self, name: str, id: str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, 
+            def __init__(self, name: str, id: str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float,
                          i_from_ka: float, i_to_ka: float, loading_percent: float):
                 self.name = name
                 self.id = id
@@ -13086,7 +13086,7 @@ def controller_simulation(net, controller_params):
                 self.i_from_ka = i_from_ka
                 self.i_to_ka = i_to_ka
                 self.loading_percent = loading_percent
-        
+
         class ControllerGeneratorOut(object):
             def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, va_degree: float, vm_pu: float):
                 self.name = name
@@ -13095,21 +13095,21 @@ def controller_simulation(net, controller_params):
                 self.q_mvar = q_mvar
                 self.va_degree = va_degree
                 self.vm_pu = vm_pu
-        
+
         class ControllerLoadOut(object):
             def __init__(self, name: str, id: str, p_mw: float, q_mvar: float):
                 self.name = name
                 self.id = id
                 self.p_mw = p_mw
                 self.q_mvar = q_mvar
-        
+
         # Collect results with display names (user-friendly + technical ID)
         busbars = []
         for idx, bus in net.res_bus.iterrows():
             bus_name = net.bus.loc[idx, 'name']
             # Get user-friendly name from stored mapping
             user_friendly_name = getattr(net, 'user_friendly_names', {}).get(bus_name, bus_name)
-            
+
             busbars.append(ControllerBusOut(
                 name=get_display_name(user_friendly_name, bus_name, 'Bus', idx, 'controller'),
                 id=str(bus_name),
@@ -13118,13 +13118,13 @@ def controller_simulation(net, controller_params):
                 p_mw=safe_float(bus['p_mw']),
                 q_mvar=safe_float(bus['q_mvar'])
             ))
-        
+
         lines = []
         for idx, line in net.res_line.iterrows():
             line_name = net.line.loc[idx, 'name']
             # Get user-friendly name from stored mapping
             user_friendly_name = getattr(net, 'user_friendly_names', {}).get(line_name, line_name)
-            
+
             lines.append(ControllerLineOut(
                 name=get_display_name(user_friendly_name, line_name, 'Line', idx, 'controller'),
                 id=str(line_name),
@@ -13136,13 +13136,13 @@ def controller_simulation(net, controller_params):
                 i_to_ka=safe_float(line['i_to_ka']),
                 loading_percent=safe_float(line['loading_percent'])
             ))
-        
+
         generators = []
         for idx, gen in net.res_gen.iterrows():
             gen_name = net.gen.loc[idx, 'name']
             # Get user-friendly name from stored mapping
             user_friendly_name = getattr(net, 'user_friendly_names', {}).get(gen_name, gen_name)
-            
+
             generators.append(ControllerGeneratorOut(
                 name=get_display_name(user_friendly_name, gen_name, 'Generator', idx, 'controller'),
                 id=str(gen_name),
@@ -13151,20 +13151,20 @@ def controller_simulation(net, controller_params):
                 va_degree=safe_float(gen['va_degree']),
                 vm_pu=safe_float(gen['vm_pu'])
             ))
-        
+
         loads = []
         for idx, load in net.res_load.iterrows():
             load_name = net.load.loc[idx, 'name']
             # Get user-friendly name from stored mapping
             user_friendly_name = getattr(net, 'user_friendly_names', {}).get(load_name, load_name)
-            
+
             loads.append(ControllerLoadOut(
                 name=get_display_name(user_friendly_name, load_name, 'Load', idx, 'controller'),
                 id=str(load_name),
                 p_mw=safe_float(load['p_mw']),
                 q_mvar=safe_float(load['q_mvar'])
             ))
-        
+
         # Controller status for pandapower.control simulation
         controller_status = []
         if controller_params.get('voltage_control', False):
@@ -13185,7 +13185,7 @@ def controller_simulation(net, controller_params):
                 'method': 'pandapower.control.run_control',
                 'max_iterations': 30
             })
-        
+
         return {
             'controller_converged': net.converged,
             'controller_status': controller_status,
@@ -13194,9 +13194,9 @@ def controller_simulation(net, controller_params):
             'generators': [vars(gen) for gen in generators],
             'loads': [vars(load) for load in loads]
         }
-        
+
     except Exception as e:
-        
+
         # Initialize diagnostic response
         diagnostic_response = {
             "error": True,
@@ -13204,11 +13204,11 @@ def controller_simulation(net, controller_params):
             "exception": str(e),
             "diagnostic": {}
         }
-        
+
         # Try to get diagnostic information
         try:
             diag_result_dict = pp.diagnostic(deepcopy(net), report_style='detailed')
-            
+
             # Check for isolated buses
             isolated_buses = pp.topology.unsupplied_buses(net)
             if len(isolated_buses) > 0:
@@ -13219,19 +13219,19 @@ def controller_simulation(net, controller_params):
                     diagnostic_response["diagnostic"]["isolated_buses"] = isolated_buses.tolist()
                 else:
                     diagnostic_response["diagnostic"]["isolated_buses"] = list(isolated_buses)
-            
+
             # Process diagnostic data to convert element indices to user-friendly names
             processed_diagnostic = process_diagnostic_data(net, diag_result_dict)
             # Merge processed diagnostic with isolated_buses (don't overwrite)
             diagnostic_response["diagnostic"].update(processed_diagnostic)
-                    
+
         except Exception as diag_error:
             pass
-        
+
         # If no specific diagnostic was found, include the original exception
         if not diagnostic_response["diagnostic"]:
             diagnostic_response["diagnostic"]["general_error"] = str(e)
-        
+
         return diagnostic_response
 
 
@@ -13545,7 +13545,7 @@ def time_series_simulation(net, timeseries_params):
                 self.va_degree = va_degree
                 self.p_mw = p_mw
                 self.q_mvar = q_mvar
-        
+
         class TimeSeriesLineOut(object):
             def __init__(self, name: str, id: str, time_step: int, loading_percent: float, p_from_mw: float, p_to_mw: float,
                          from_bus: str = None, to_bus: str = None):
@@ -13573,7 +13573,7 @@ def time_series_simulation(net, timeseries_params):
                 self.time_step = time_step
                 self.p_mw = p_mw
                 self.q_mvar = q_mvar
-        
+
         # Collect results for each time step (from sequential runpp snapshots)
         all_busbars = []
         all_lines = []
@@ -13672,7 +13672,7 @@ def time_series_simulation(net, timeseries_params):
             bus_name = bus['name']
             user_friendly_name = getattr(net, 'user_friendly_names', {}).get(bus_name, bus_name)
             display_name = get_display_name(user_friendly_name, bus_name, 'Bus', idx, 'timeseries')
-            vm_values = [all_busbars[i].vm_pu for i in range(len(all_busbars)) 
+            vm_values = [all_busbars[i].vm_pu for i in range(len(all_busbars))
                         if all_busbars[i].name == display_name]
             if vm_values:  # Check if list is not empty
                 vm_stats[display_name] = {
@@ -13686,13 +13686,13 @@ def time_series_simulation(net, timeseries_params):
                     'max_vm_pu': 0.0,
                     'avg_vm_pu': 0.0
                 }
-        
+
         loading_stats = {}
         for idx, line in net.line.iterrows():
             line_name = line['name']
             user_friendly_name = getattr(net, 'user_friendly_names', {}).get(line_name, line_name)
             display_name = get_display_name(user_friendly_name, line_name, 'Line', idx, 'timeseries')
-            loading_values = [all_lines[i].loading_percent for i in range(len(all_lines)) 
+            loading_values = [all_lines[i].loading_percent for i in range(len(all_lines))
                              if all_lines[i].name == display_name]
             if loading_values:  # Check if list is not empty
                 loading_stats[display_name] = {
@@ -13706,9 +13706,9 @@ def time_series_simulation(net, timeseries_params):
                     'max_loading_percent': 0.0,
                     'avg_loading_percent': 0.0
                 }
-        
+
         timeseries_converged = all(result['converged'] for result in all_results)
-        
+
         return {
             'timeseries_converged': timeseries_converged,
             'time_steps': time_steps,
@@ -13733,9 +13733,9 @@ def time_series_simulation(net, timeseries_params):
             'loading_statistics': loading_stats,
             'time_stamps': [str(ts) for ts in time_stamps]
         }
-        
+
     except Exception as e:
-        
+
         # Initialize diagnostic response
         diagnostic_response = {
             "error": True,
@@ -13743,11 +13743,11 @@ def time_series_simulation(net, timeseries_params):
             "exception": str(e),
             "diagnostic": {}
         }
-        
+
         # Try to get diagnostic information
         try:
             diag_result_dict = pp.diagnostic(deepcopy(net), report_style='detailed')
-            
+
             # Check for isolated buses
             isolated_buses = pp.topology.unsupplied_buses(net)
             if len(isolated_buses) > 0:
@@ -13758,19 +13758,19 @@ def time_series_simulation(net, timeseries_params):
                     diagnostic_response["diagnostic"]["isolated_buses"] = isolated_buses.tolist()
                 else:
                     diagnostic_response["diagnostic"]["isolated_buses"] = list(isolated_buses)
-            
+
             # Process diagnostic data to convert element indices to user-friendly names
             processed_diagnostic = process_diagnostic_data(net, diag_result_dict)
             # Merge processed diagnostic with isolated_buses (don't overwrite)
             diagnostic_response["diagnostic"].update(processed_diagnostic)
-                    
+
         except Exception as diag_error:
             pass
-        
+
         # If no specific diagnostic was found, include the original exception
         if not diagnostic_response["diagnostic"]:
             diagnostic_response["diagnostic"]["general_error"] = str(e)
-        
+
         return diagnostic_response
 
 
@@ -13784,9 +13784,9 @@ class BESSControlForTargetBus(control.basic_controller.Controller):
     def __init__(self, net, element_index, target_p_mw, target_q_mvar, poc_bus_idx,
                  kp_p=0.5, kp_q=0.5, max_p_mw=28.0, max_q_mvar=28.0, tolerance=1e-3,
                  in_service=True, recycle=False, order=0, level=0, **kwargs):
-        super().__init__(net, in_service=in_service, recycle=recycle, 
+        super().__init__(net, in_service=in_service, recycle=recycle,
                         order=order, level=level, initial_run=True)
-        
+
         self.element_index = element_index
         self.target_p_mw = target_p_mw
         self.target_q_mvar = target_q_mvar
@@ -13796,9 +13796,9 @@ class BESSControlForTargetBus(control.basic_controller.Controller):
         self.max_p_mw = max_p_mw
         self.max_q_mvar = max_q_mvar
         self.tolerance = tolerance
-        
+
         # EXACT notebook algorithm - simple initial guess:
-        # Sign convention: 
+        # Sign convention:
         # - If target P > 0 (consumption), BESS should DISCHARGE (negative P)
         # - If target P < 0 (generation), BESS should CHARGE (positive P)
         # Account for losses: need slightly more power than target
@@ -13809,28 +13809,28 @@ class BESSControlForTargetBus(control.basic_controller.Controller):
         self.applied = False
         self.iteration = 0
         self.converged = False
-        
+
         print(f"Initial guess: P={self.p_mw:.3f} MW, Q={self.q_mvar:.3f} Mvar")
-        
+
     def is_converged(self, net):
         return self.applied
-    
+
     def control_step(self, net):
         # DEBUG: Check storage value BEFORE setting
         if self.iteration == 0:
             print(f"  DEBUG: Storage BEFORE setting: p_mw={net.storage.at[self.element_index, 'p_mw']}, q_mvar={net.storage.at[self.element_index, 'q_mvar']}")
-        
+
         # First, set the current BESS power values
         net.storage.at[self.element_index, 'p_mw'] = self.p_mw
         net.storage.at[self.element_index, 'q_mvar'] = self.q_mvar
-        
+
         # DEBUG: Check storage value AFTER setting
         if self.iteration == 0:
             print(f"  DEBUG: Storage AFTER setting: p_mw={net.storage.at[self.element_index, 'p_mw']}, q_mvar={net.storage.at[self.element_index, 'q_mvar']}")
-        
+
         # Run power flow to get current state (with sufficient iterations)
         try:
-            electrisim_runpp(net, algorithm='nr', calculate_voltage_angles=True, 
+            electrisim_runpp(net, algorithm='nr', calculate_voltage_angles=True,
                     init='auto', verbose=False)
         except Exception as e:
             # If power flow fails, don't update - keep current values
@@ -13838,12 +13838,12 @@ class BESSControlForTargetBus(control.basic_controller.Controller):
             print(f"Power flow failed at iteration {self.iteration}: {str(e)}")
             self.applied = True
             return
-        
+
         # DEBUG: Check full network power balance after power flow
         if self.iteration == 0:
             print(f"  DEBUG: res_storage after PF: p_mw={net.res_storage.at[self.element_index, 'p_mw']}, q_mvar={net.res_storage.at[self.element_index, 'q_mvar']}")
             print(f"  DEBUG: res_ext_grid: p_mw={net.res_ext_grid.at[net.ext_grid.index[0], 'p_mw']}, q_mvar={net.res_ext_grid.at[net.ext_grid.index[0], 'q_mvar']}")
-            
+
             # Show ALL generators, loads, and other elements
             print(f"  DEBUG: Network elements count:")
             print(f"    - Buses: {len(net.bus)}")
@@ -13853,7 +13853,7 @@ class BESSControlForTargetBus(control.basic_controller.Controller):
             print(f"    - Generators: {len(net.gen) if hasattr(net, 'gen') else 0}")
             print(f"    - Sgens: {len(net.sgen) if hasattr(net, 'sgen') else 0}")
             print(f"    - Trafos: {len(net.trafo)}")
-            
+
             # Show bus results
             print(f"  DEBUG: Bus results:")
             for bus_idx in net.bus.index:
@@ -13863,7 +13863,7 @@ class BESSControlForTargetBus(control.basic_controller.Controller):
                 bus_p = net.res_bus.at[bus_idx, 'p_mw']
                 bus_q = net.res_bus.at[bus_idx, 'q_mvar']
                 print(f"    Bus {bus_idx} ({bus_name}, {bus_vn}kV): vm={bus_vm:.4f}pu, P={bus_p:.3f}MW, Q={bus_q:.3f}Mvar")
-            
+
             # Show transformer results (losses)
             print(f"  DEBUG: Transformer losses:")
             for trafo_idx in net.trafo.index:
@@ -13871,40 +13871,40 @@ class BESSControlForTargetBus(control.basic_controller.Controller):
                 p_loss = net.res_trafo.at[trafo_idx, 'pl_mw']
                 q_loss = net.res_trafo.at[trafo_idx, 'ql_mvar']
                 print(f"    Trafo {trafo_idx} ({trafo_name}): P_loss={p_loss:.4f}MW, Q_loss={q_loss:.4f}Mvar")
-            
+
             # Show if there are any generators
             if hasattr(net, 'gen') and len(net.gen) > 0:
                 print(f"  DEBUG: Generator results:")
                 for gen_idx in net.gen.index:
                     print(f"    Gen {gen_idx}: P={net.res_gen.at[gen_idx, 'p_mw']:.3f}MW, Q={net.res_gen.at[gen_idx, 'q_mvar']:.3f}Mvar")
-            
+
             # Show if there are any sgens (static generators)
             if hasattr(net, 'sgen') and len(net.sgen) > 0:
                 print(f"  DEBUG: Static generator results:")
                 for sgen_idx in net.sgen.index:
                     print(f"    Sgen {sgen_idx}: P={net.res_sgen.at[sgen_idx, 'p_mw']:.3f}MW, Q={net.res_sgen.at[sgen_idx, 'q_mvar']:.3f}Mvar")
-            
+
             # Show if there are any loads
             if hasattr(net, 'load') and len(net.load) > 0:
                 print(f"  DEBUG: Load results:")
                 for load_idx in net.load.index:
                     print(f"    Load {load_idx}: P={net.res_load.at[load_idx, 'p_mw']:.3f}MW, Q={net.res_load.at[load_idx, 'q_mvar']:.3f}Mvar")
-        
+
         # Get current P and Q at POC from external grid
         ext_grid_idx = net.ext_grid.index[0]
         current_p = -net.res_ext_grid.at[ext_grid_idx, 'p_mw']
         current_q = -net.res_ext_grid.at[ext_grid_idx, 'q_mvar']
-        
+
         # Calculate error
         error_p = self.target_p_mw - current_p
         error_q = self.target_q_mvar - current_q
-        
+
         # Print diagnostic info every 10 iterations or at iteration 0
         if self.iteration % 10 == 0:
             print(f"Iteration {self.iteration}: BESS P={self.p_mw:.3f} MW, Q={self.q_mvar:.3f} Mvar")
             print(f"  POC: P={current_p:.3f} MW (target {self.target_p_mw:.3f}), Q={current_q:.3f} Mvar (target {self.target_q_mvar:.3f})")
             print(f"  Error: P={error_p:.3f} MW, Q={error_q:.3f} Mvar")
-        
+
         # Check convergence - EXACT notebook tolerance
         if abs(error_p) < self.tolerance and abs(error_q) < self.tolerance:
             self.converged = True
@@ -13913,21 +13913,21 @@ class BESSControlForTargetBus(control.basic_controller.Controller):
         else:
             # EXACT notebook algorithm - simple damping, NO inversion
             # Adjust BESS power proportionally to error (with damping to avoid oscillations)
-            # Sign convention: 
+            # Sign convention:
             # - If error_p > 0 (need more consumption), decrease BESS P (more negative = more discharge)
             # - If error_p < 0 (too much consumption), increase BESS P (less negative = less discharge)
             damping = 0.5  # Damping factor to prevent oscillations
             # Error correction: if we need more P at POC, BESS should discharge more (more negative)
             delta_p = -self.kp_p * error_p * damping  # Negative because BESS P is opposite to POC P
             delta_q = -self.kp_q * error_q * damping  # Same for Q
-            
+
             self.p_mw += delta_p
             self.q_mvar += delta_q
-            
+
             # Apply limits
             self.p_mw = np.clip(self.p_mw, -self.max_p_mw, self.max_p_mw)
             self.q_mvar = np.clip(self.q_mvar, -self.max_q_mvar, self.max_q_mvar)
-        
+
         self.iteration += 1
         self.applied = True
 
@@ -13970,19 +13970,19 @@ def bess_sizing(net, bess_params):
         max_iterations = int(bess_params.get('maxIterations', 50))
         kp_p = float(bess_params.get('kpP', 0.5))
         kp_q = float(bess_params.get('kpQ', 0.5))
-        
+
         # Find storage element by ID (match with busbar name)
         storage_idx = None
         for idx in net.storage.index:
             # Try to match by name or bus
             storage_name = net.storage.at[idx, 'name'] if 'name' in net.storage.columns else None
             storage_bus = net.storage.at[idx, 'bus']
-            
+
             # Match by storage ID (could be name or bus index)
             if str(storage_id) == str(storage_name) or str(storage_id) == str(storage_bus):
                 storage_idx = idx
                 break
-        
+
         if storage_idx is None:
             # Fallback: use first storage element
             if len(net.storage) > 0:
@@ -14000,17 +14000,17 @@ def bess_sizing(net, bess_params):
                     'converged': False,
                     'iterations': 0
                 })
-        
+
         # Find POC bus by ID (match with busbar name)
         poc_bus_idx = None
         for idx in net.bus.index:
             bus_name = net.bus.at[idx, 'name'] if 'name' in net.bus.columns else None
-            
+
             # Match by POC busbar ID
             if str(poc_busbar_id) == str(bus_name) or str(poc_busbar_id) == str(idx):
                 poc_bus_idx = idx
                 break
-        
+
         if poc_bus_idx is None:
             # Fallback: use first bus (usually external grid bus)
             if len(net.bus) > 0:
@@ -14028,10 +14028,10 @@ def bess_sizing(net, bess_params):
                     'converged': False,
                     'iterations': 0
                 })
-        
+
         # Get storage bus index
         bess_bus_idx = net.storage.at[storage_idx, 'bus']
-        
+
         # Validate network configuration
         # Check if POC bus has an external grid
         ext_grid_at_poc = False
@@ -14039,31 +14039,31 @@ def bess_sizing(net, bess_params):
             if net.ext_grid.at[idx, 'bus'] == poc_bus_idx:
                 ext_grid_at_poc = True
                 break
-        
+
         if not ext_grid_at_poc:
             print(f"WARNING: POC bus {poc_bus_idx} does not have an external grid!")
             print(f"External grid is at bus {net.ext_grid.at[net.ext_grid.index[0], 'bus']}")
-        
+
         # Get storage limits from network
         max_p_mw = abs(net.storage.at[storage_idx, 'sn_mva']) if 'sn_mva' in net.storage.columns else 28.0
         max_q_mvar = abs(net.storage.at[storage_idx, 'sn_mva']) if 'sn_mva' in net.storage.columns else 28.0
-        
+
         print(f"=== BESS SIZING STARTED ===")
         print(f"Storage: idx={storage_idx}, bus={bess_bus_idx}, max_P={max_p_mw:.1f} MW, max_Q={max_q_mvar:.1f} Mvar")
         print(f"POC: bus_idx={poc_bus_idx}, has_ext_grid={ext_grid_at_poc}")
         print(f"Target: P={target_p:.3f} MW, Q={target_q:.3f} Mvar")
         print(f"Control gains: kp_P={kp_p}, kp_Q={kp_q}, max_iter={max_iterations}, tolerance={tolerance}")
-        
+
         # Create a copy of the network
         net_ctrl = deepcopy(net)
-        
+
         # Create controller (using EXACT notebook algorithm)
         bess_ctrl = BESSControlForTargetBus(
             net_ctrl, storage_idx, target_p, target_q, poc_bus_idx,
             kp_p=kp_p, kp_q=kp_q, max_p_mw=max_p_mw, max_q_mvar=max_q_mvar,
             tolerance=tolerance
         )
-        
+
         # Run iterative control loop
         for iteration in range(max_iterations):
             bess_ctrl.applied = False
@@ -14071,32 +14071,32 @@ def bess_sizing(net, bess_params):
             bess_ctrl.control_step(net_ctrl)
             if bess_ctrl.converged:
                 break
-        
+
         # Get final results
         ext_grid_idx = net_ctrl.ext_grid.index[0]
         achieved_p = -net_ctrl.res_ext_grid.at[ext_grid_idx, 'p_mw']
         achieved_q = -net_ctrl.res_ext_grid.at[ext_grid_idx, 'q_mvar']
-        
+
         # Calculate apparent power
         bess_s_mva = np.sqrt(bess_ctrl.p_mw**2 + bess_ctrl.q_mvar**2)
-        
+
         error_p_final = achieved_p - target_p
         error_q_final = achieved_q - target_q
-        
+
         print(f"\n=== BESS SIZING RESULTS ===")
         print(f"Converged: {'YES' if bess_ctrl.converged else 'NO'}")
         print(f"Iterations: {bess_ctrl.iteration}")
         print(f"Final BESS: P={bess_ctrl.p_mw:.3f} MW, Q={bess_ctrl.q_mvar:.3f} Mvar, S={bess_s_mva:.3f} MVA")
         print(f"Achieved POC: P={achieved_p:.3f} MW, Q={achieved_q:.3f} Mvar")
         print(f"Final errors: P={error_p_final:.6f} MW, Q={error_q_final:.6f} Mvar")
-        
+
         if not bess_ctrl.converged:
             print("\nPossible reasons for non-convergence:")
             print("1. Network might be too complex or have numerical issues")
             print("2. Target might be outside BESS capability")
             print("3. POC bus might not be properly connected to external grid")
             print("4. Try increasing maxIterations or adjusting gains (kpP, kpQ)")
-        
+
         # Prepare response
         result = {
             'bess_p_mw': float(bess_ctrl.p_mw),
@@ -14109,15 +14109,15 @@ def bess_sizing(net, bess_params):
             'converged': bool(bess_ctrl.converged),
             'iterations': int(bess_ctrl.iteration)
         }
-        
+
         return json.dumps(result)
-        
+
     except Exception as e:
         import traceback
         error_msg = f"BESS sizing calculation failed: {str(e)}"
         print(error_msg)
         print(traceback.format_exc())
-        
+
         return json.dumps({
             'error': error_msg,
             'bess_p_mw': None,
@@ -14253,7 +14253,7 @@ def economic_analysis(net, in_data, params):
     """
     try:
         currency = params.get('currency', 'EUR').upper()
-        
+
         algorithm = params.get('algorithm', 'nr')
         calculate_voltage_angles = params.get('calculate_voltage_angles', 'auto')
         init = params.get('init', 'dc')
@@ -14269,7 +14269,7 @@ def economic_analysis(net, in_data, params):
                 energy_price = float(energy_price)
             except (TypeError, ValueError):
                 energy_price = None
-        
+
         not_ready = network_not_ready_message(net, 'Economic analysis')
         try:
             if not_ready:
@@ -14287,7 +14287,7 @@ def economic_analysis(net, in_data, params):
                 'power_losses_breakdown': [],
                 'currency': currency
             }
-        
+
         # Collect CAPEX from in_data - iterate over all elements
         capex_breakdown = []
         total_capex = 0.0
@@ -14298,7 +14298,7 @@ def economic_analysis(net, in_data, params):
             typ = elem.get('typ', '')
             if 'Parameters' in typ or typ == 'simulationParameters':
                 continue
-            
+
             cost_per_unit = 0.0
             if elem.get('cost_per_unit_by_currency'):
                 try:
@@ -14312,7 +14312,7 @@ def economic_analysis(net, in_data, params):
                         cost_per_unit = float(by_curr)
                 except (ValueError, TypeError, Exception):
                     pass
-            
+
             if cost_per_unit > 0:
                 # Multiply by quantity for elements where cost is per unit (e.g. per km for lines)
                 quantity = 1.0
@@ -14333,7 +14333,7 @@ def economic_analysis(net, in_data, params):
                     'currency': currency
                 })
                 total_capex += cost_val
-        
+
         # Helper to resolve user-friendly name (same as CAPEX breakdown)
         def _friendly_name(net, internal_name):
             return getattr(net, 'user_friendly_names', {}).get(internal_name, internal_name)
@@ -14386,7 +14386,7 @@ def economic_analysis(net, in_data, params):
                     name = _friendly_name(net, internal)
                     power_losses_breakdown.append({'element_type': 'DC Line', 'name': name, 'id': str(index), 'pl_mw': pl_mw})
                     total_power_losses_mw += pl_mw
-        
+
         if hasattr(net, 'res_line_dc') and not net.res_line_dc.empty:
             for index, row in net.res_line_dc.iterrows():
                 pl_mw = float(row.get('pl_mw', 0) or 0)
@@ -14398,12 +14398,12 @@ def economic_analysis(net, in_data, params):
                     name = _friendly_name(net, internal)
                     power_losses_breakdown.append({'element_type': 'DC Line', 'name': name, 'id': str(index), 'pl_mw': pl_mw})
                     total_power_losses_mw += pl_mw
-        
+
         total_energy_losses_mwh = None
         total_energy_losses_period_mwh = None
         energy_loss_cost = None
         energy_loss_period_hours = None
-        
+
         if use_generation_profile:
             load_scale = _economic_get_load_profile(load_profile, time_steps)
             gen_scale = _economic_get_generation_profile(generation_profile, time_steps)
@@ -14479,7 +14479,7 @@ def economic_analysis(net, in_data, params):
             energy_loss_period_hours = time_steps
             if energy_price is not None and energy_price > 0:
                 energy_loss_cost = round(total_energy_losses_mwh * energy_price, 2)
-        
+
         result = {
             'total_capex': round(total_capex, 2),
             'total_power_losses_mw': round(total_power_losses_mw, 6),
@@ -14502,7 +14502,7 @@ def economic_analysis(net, in_data, params):
             result['load_profile_values'] = load_scale.tolist()
             result['generation_profile_values'] = gen_scale.tolist()
         return result
-        
+
     except Exception as e:
         import traceback
         error_msg = f"Economic analysis failed: {str(e)}"
