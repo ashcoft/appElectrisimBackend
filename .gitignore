@@ -48,3 +48,10 @@ dist/
 build/
 *.egg-info/
 
+
+# Simulation outputs and generated data
+*.npz
+*.dbl
+*.lst
+kundur_full_*
+OpenDSS_*_SavedVoltages.*
