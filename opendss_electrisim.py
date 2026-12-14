@@ -30,7 +30,7 @@ class BusbarOut(object):
         self.pf = pf
         self.q_p = q_p
         self.vm_kv = vm_kv
-                        
+
 class BusbarsOut(object):
     def __init__(self, busbars: List[BusbarOut]):
         self.busbars = busbars
@@ -47,54 +47,54 @@ class BusbarScOut(object):
         self.xk_ohm = xk_ohm
 
 class LineOut(object):
-    def __init__(self, name: str, id: str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, i_from_ka: float, i_to_ka: float, loading_percent: float):          
+    def __init__(self, name: str, id: str, p_from_mw: float, q_from_mvar: float, p_to_mw: float, q_to_mvar: float, i_from_ka: float, i_to_ka: float, loading_percent: float):
         self.name = name
         self.id = id
         self.p_from_mw = p_from_mw
-        self.q_from_mvar = q_from_mvar 
-        self.p_to_mw = p_to_mw 
-        self.q_to_mvar = q_to_mvar            
-        self.i_from_ka = i_from_ka 
-        self.i_to_ka = i_to_ka               
-        self.loading_percent = loading_percent 
-                       
+        self.q_from_mvar = q_from_mvar
+        self.p_to_mw = p_to_mw
+        self.q_to_mvar = q_to_mvar
+        self.i_from_ka = i_from_ka
+        self.i_to_ka = i_to_ka
+        self.loading_percent = loading_percent
+
 class LinesOut(object):
     def __init__(self, lines: List[LineOut]):
         self.lines = lines
 
 class ExternalGridOut(object):
-    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, pf: float, q_p: float):        
+    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, pf: float, q_p: float):
         self.name = name
         self.id = id
         self.p_mw = p_mw
         self.q_mvar = q_mvar
         self.pf = pf
         self.q_p = q_p
-                       
+
 class ExternalGridsOut(object):
     def __init__(self, externalgrids: List[ExternalGridOut]):
         self.externalgrids = externalgrids
 
 class GeneratorOut(object):
-    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, va_degree: float, vm_pu: float):          
+    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, va_degree: float, vm_pu: float):
         self.name = name
         self.id = id
-        self.p_mw = p_mw 
+        self.p_mw = p_mw
         self.q_mvar = q_mvar
         self.va_degree = va_degree
         self.vm_pu = vm_pu
-                       
+
 class GeneratorsOut(object):
     def __init__(self, generators: List[GeneratorOut]):
-        self.generators = generators             
+        self.generators = generators
 
 class StaticGeneratorOut(object):
-    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float):          
+    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float):
         self.name = name
         self.id = id
-        self.p_mw = p_mw 
+        self.p_mw = p_mw
         self.q_mvar = q_mvar
-                       
+
 class StaticGeneratorsOut(object):
     def __init__(self, staticgenerators: List[StaticGeneratorOut]):
         self.staticgenerators = staticgenerators
@@ -107,19 +107,19 @@ class LoadOut(object):
         self.p_mw = p_mw
         self.q_mvar = q_mvar
         self.p_set_mw = p_set_mw
-        self.vm_pu = vm_pu                       
-                       
+        self.vm_pu = vm_pu
+
 class LoadsOut(object):
     def __init__(self, loads: List[LoadOut]):
-        self.loads = loads             
+        self.loads = loads
 
 class TransformerOut(object):
-    def __init__(self, name: str, id: str, i_hv_ka: float, i_lv_ka: float, loading_percent: float, 
-                 p_hv_mw: float = 0.0, q_hv_mvar: float = 0.0, p_lv_mw: float = 0.0, q_lv_mvar: float = 0.0, 
-                 pl_mw: float = 0.0, ql_mvar: float = 0.0):          
+    def __init__(self, name: str, id: str, i_hv_ka: float, i_lv_ka: float, loading_percent: float,
+                 p_hv_mw: float = 0.0, q_hv_mvar: float = 0.0, p_lv_mw: float = 0.0, q_lv_mvar: float = 0.0,
+                 pl_mw: float = 0.0, ql_mvar: float = 0.0):
         self.name = name
-        self.id = id           
-        self.i_hv_ka = i_hv_ka 
+        self.id = id
+        self.i_hv_ka = i_hv_ka
         self.i_lv_ka = i_lv_ka
         self.loading_percent = loading_percent
         self.p_hv_mw = p_hv_mw
@@ -128,8 +128,8 @@ class TransformerOut(object):
         self.q_lv_mvar = q_lv_mvar
         self.pl_mw = pl_mw
         self.ql_mvar = ql_mvar
-                                                             
-                       
+
+
 class TransformersOut(object):
     def __init__(self, transformers: List[TransformerOut]):
         self.transformers = transformers
@@ -156,28 +156,28 @@ class Transformers3WOut(object):
         self.transformers3w = transformers3w
 
 class ShuntOut(object):
-    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, vm_pu: float):          
+    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, vm_pu: float):
         self.name = name
         self.id = id
-        self.p_mw = p_mw 
-        self.q_mvar = q_mvar  
-        self.vm_pu = vm_pu                          
-                       
+        self.p_mw = p_mw
+        self.q_mvar = q_mvar
+        self.vm_pu = vm_pu
+
 class ShuntsOut(object):
     def __init__(self, shunts: List[ShuntOut]):
-        self.shunts = shunts              
-                
+        self.shunts = shunts
+
 class CapacitorOut(object):
-    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, vm_pu: float):         
+    def __init__(self, name: str, id: str, p_mw: float, q_mvar: float, vm_pu: float):
         self.name = name
         self.id = id
-        self.p_mw = p_mw 
-        self.q_mvar = q_mvar  
-        self.vm_pu = vm_pu                          
-                       
+        self.p_mw = p_mw
+        self.q_mvar = q_mvar
+        self.vm_pu = vm_pu
+
 class CapacitorsOut(object):
     def __init__(self, capacitors: List[CapacitorOut]):
-        self.capacitors = capacitors              
+        self.capacitors = capacitors
 
 class StorageOut(object):
     def __init__(self, name: str, id: str, p_mw: float, q_mvar: float,
@@ -188,8 +188,8 @@ class StorageOut(object):
         self.q_mvar = q_mvar
         self.inv_control_mode = inv_control_mode
         self.vm_pu = vm_pu
-        self.note = note or ''                       
-                       
+        self.note = note or ''
+
 class StoragesOut(object):
     def __init__(self, storages: List[StorageOut]):
         self.storages = storages
@@ -208,12 +208,12 @@ class PVSystemOut(object):
 
 class PVSystemsOut(object):
     def __init__(self, pvsystems: List[PVSystemOut]):
-        self.pvsystems = pvsystems              
+        self.pvsystems = pvsystems
 
 # Helper functions for OpenDSS element creation
 # Frontend sends simple mxCell_ names (mxCell_126, mxCell_129, etc.)
 # Frontend now sends bus names in the correct format (mxCell_126)
-# OpenDSS may convert bus names to 
+# OpenDSS may convert bus names to
 def _sanitize_opendss_name(name):
     """Replace spaces with underscores so the name is safe in OpenDSS commands.
     OpenDSS uses spaces as parameter delimiters, so any space inside a bus or
@@ -1683,21 +1683,21 @@ def _apply_equipment_bus_voltages(in_data, BusbarsDictVoltage, BusbarsDictConnec
 def create_busbars(in_data, dss, export_commands=False, opendss_commands=None):
     """Create busbars in OpenDSS circuit - Let OpenDSS handle bus creation automatically  when elements are connected"""
     _opendss_pv_generators.clear()
-    BusbarsDictVoltage = {}  
+    BusbarsDictVoltage = {}
     BusbarsDictConnectionToName = {}
     if opendss_commands is None:
-        opendss_commands = []  
-   
-    
+        opendss_commands = []
+
+
         # Collect bus information from input data for reference
     bus_elements = {}
-    for x in in_data:         
+    for x in in_data:
         if "Bus" in in_data[x]['typ']:
             bus_name_raw = in_data[x]['name']
             bus_name = _sanitize_opendss_name(bus_name_raw)
             bus_id = in_data[x].get('id', bus_name_raw)  # Get ID for error messages
             bus_voltage_raw = in_data[x].get('vn_kv', None)
-            
+
             # Validate bus voltage
             if bus_voltage_raw is None:
                 error_msg = (
@@ -1706,7 +1706,7 @@ def create_busbars(in_data, dss, export_commands=False, opendss_commands=None):
                     f"Common values: 110, 30, 20, 10, etc."
                 )
                 raise ValueError(error_msg)
-            
+
             # Convert to float and validate it's a positive number
             try:
                 bus_voltage = float(bus_voltage_raw)
@@ -1717,7 +1717,7 @@ def create_busbars(in_data, dss, export_commands=False, opendss_commands=None):
                     f"Common values: 110, 30, 20, 10, etc."
                 )
                 raise ValueError(error_msg)
-            
+
             # Check if voltage is zero or negative
             if bus_voltage <= 0:
                 error_msg = (
@@ -1727,10 +1727,10 @@ def create_busbars(in_data, dss, export_commands=False, opendss_commands=None):
                     f"Please correct the 'vn_kv' attribute for this bus element."
                 )
                 raise ValueError(error_msg)
-            
+
             bus_elements[bus_name] = bus_name
             BusbarsDictVoltage[bus_name] = bus_voltage
-    
+
     # Map both bus name and bus id (cell id) to the sanitized bus name for OpenDSS.
     # This ensures that any reference (original name with spaces, sanitized name,
     # cell id with # or _) resolves to the same space-free OpenDSS bus name.
@@ -1747,10 +1747,10 @@ def create_busbars(in_data, dss, export_commands=False, opendss_commands=None):
             if bus_name and bus_id and bus_id != bus_name:
                 BusbarsDictConnectionToName[bus_id] = bus_name
                 BusbarsDictConnectionToName[bus_id.replace('#', '_')] = bus_name
-                BusbarsDictConnectionToName[bus_id.replace('_', '#')] = bus_name  
+                BusbarsDictConnectionToName[bus_id.replace('_', '#')] = bus_name
 
     _apply_equipment_bus_voltages(in_data, BusbarsDictVoltage, BusbarsDictConnectionToName)
-    
+
     return BusbarsDictVoltage, BusbarsDictConnectionToName
 
 def create_other_elements(in_data, dss, BusbarsDictVoltage, BusbarsDictConnectionToName, export_commands=False, opendss_commands=None, execute_dss_command=None):
@@ -1759,7 +1759,7 @@ def create_other_elements(in_data, dss, BusbarsDictVoltage, BusbarsDictConnectio
     _opendss_shunt_meta = {}
     if opendss_commands is None:
         opendss_commands = []
-    
+
     # If execute_dss_command is not provided, create a default one
     if execute_dss_command is None:
         def execute_dss_command(command):
@@ -1768,7 +1768,7 @@ def create_other_elements(in_data, dss, BusbarsDictVoltage, BusbarsDictConnectio
             dss.Text.Command(command)  # Use Text.Command (run_command is deprecated)
             if export_commands:
                 opendss_commands.append(command)
-    
+
     # Initialize tracking dictionaries
     LinesDict = {}
     LinesDictId = {}
@@ -1790,12 +1790,12 @@ def create_other_elements(in_data, dss, BusbarsDictVoltage, BusbarsDictConnectio
     PVSystemsDictId = {}
     ExternalGridsDict = {}
     ExternalGridsDictId = {}
-    
+
     # Track which elements have already been created to prevent duplicates
     created_elements = set()
 
 
-    
+
     # First pass: create External Grid / Source 1ph (Vsource) so the slack bus is defined before other elements
     for x in in_data:
         try:
@@ -2221,32 +2221,32 @@ def create_transformer_1ph_element(dss, element_data, element_name, element_id, 
 # Individual element creation functions
 def create_line_element(dss, element_data, element_name, element_id, BusbarsDictVoltage, BusbarsDictConnectionToName, LinesDict, LinesDictId, created_elements, execute_dss_command=None):
     """Create a line element in OpenDSS"""
-    
+
     # Check for duplicates - skip if already created
     if element_name in created_elements:
         return
-    
+
     # Get bus connections
     bus_from_ref = element_data.get('busFrom')
     bus_to_ref = element_data.get('busTo')
-    
+
     if bus_from_ref and bus_to_ref:
-        
+
         # Frontend now sends bus names in the correct format (mxCell_126)
         bus_from_ref_backend = bus_from_ref
         bus_to_ref_backend = bus_to_ref
-        
+
         # Get bus names from connection mapping
         if bus_from_ref_backend in BusbarsDictConnectionToName:
             bus_from_name = BusbarsDictConnectionToName[bus_from_ref_backend]
         else:
             bus_from_name = _sanitize_opendss_name(bus_from_ref_backend)
-            
+
         if bus_to_ref_backend in BusbarsDictConnectionToName:
             bus_to_name = BusbarsDictConnectionToName[bus_to_ref_backend]
         else:
-            bus_to_name = _sanitize_opendss_name(bus_to_ref_backend)        
-        
+            bus_to_name = _sanitize_opendss_name(bus_to_ref_backend)
+
         # Extract line parameters from input data (like the previous version)
         r_ohm_per_km = element_data.get('r_ohm_per_km')
         x_ohm_per_km = element_data.get('x_ohm_per_km')
@@ -2298,7 +2298,7 @@ def create_line_element(dss, element_data, element_name, element_id, BusbarsDict
                 if "must be greater than 0" in str(e):
                     raise
                 raise ValueError(f"Line '{element_name}': Invalid value for r0_ohm_per_km: {r0_ohm_per_km}")
-        
+
         if x0_ohm_per_km is not None:
             try:
                 x0_value = float(x0_ohm_per_km)
@@ -2308,7 +2308,7 @@ def create_line_element(dss, element_data, element_name, element_id, BusbarsDict
                 if "must be greater than 0" in str(e):
                     raise
                 raise ValueError(f"Line '{element_name}': Invalid value for x0_ohm_per_km: {x0_ohm_per_km}")
-        
+
         if c0_nf_per_km is not None:
             try:
                 c0_value = float(c0_nf_per_km)
@@ -2318,11 +2318,11 @@ def create_line_element(dss, element_data, element_name, element_id, BusbarsDict
                 if "must be greater than 0" in str(e):
                     raise
                 raise ValueError(f"Line '{element_name}': Invalid value for c0_nf_per_km: {c0_nf_per_km}")
-        
+
         try:
             # Create line using OpenDSS command with parameters from frontend
             line_cmd = f'New Line.{element_name} phases=3 Bus1={bus_from_name} Bus2={bus_to_name} R1={r_ohm_per_km} X1={x_ohm_per_km} Length={length_km} units=km'
-            
+
             # Add optional parameters only if they exist
             if r0_ohm_per_km is not None:
                 line_cmd += f' R0={r0_ohm_per_km}'
@@ -2332,13 +2332,13 @@ def create_line_element(dss, element_data, element_name, element_id, BusbarsDict
                 line_cmd += f' C1={c_nf_per_km}'
             if c0_nf_per_km is not None:
                 line_cmd += f' C0={c0_nf_per_km}'
-                
+
             execute_dss_command(line_cmd)
-            
+
             # Handle in_service status AFTER creating the element
             # This prevents topology issues during network creation
             in_service = element_data.get('in_service', True)
-            
+
             # Convert to boolean for comparison
             is_in_service = True
             if isinstance(in_service, bool):
@@ -2347,20 +2347,20 @@ def create_line_element(dss, element_data, element_name, element_id, BusbarsDict
                 is_in_service = in_service.lower() not in ['false', 'no', '0']
             elif in_service in [0, None]:
                 is_in_service = False
-            
+
             if not is_in_service:
                 # Disable the line after it's been created
                 cmd = f'Line.{element_name}.enabled=no'
                 print(f"[OpenDSS] {cmd}")
                 dss.Text.Command(cmd)
-            
+
             # print(f"Command: {line_cmd}")  # Reduced logging
-            
+
             actual_name = dss.Lines.Name()
             LinesDict[element_name] = actual_name
             LinesDictId[element_name] = element_id
             created_elements.add(element_name)
-            
+
         except Exception as e:
             print(f"Warning: OpenDSS element '{element_name}' not created: {e}")
     else:
@@ -2440,14 +2440,14 @@ def create_switch_element(dss, element_data, LinesDict, TransformersDict, Busbar
             execute_dss_command(cmd)
         else:
             dss.Text.Command(cmd)
-    
+
     element_name = _sanitize_opendss_name(element_data.get('element', ''))
     switch_name = _sanitize_opendss_name(element_data.get('name', 'Switch'))
     closed = element_data.get('closed', True)
     if isinstance(closed, str):
         closed = closed.lower() not in ('false', 'no', '0', 'open')
     et = str(element_data.get('et', 'l')).lower()
-    
+
     if et in ('l', 'line'):
         line_name = _resolve_in_dict(element_data.get('element', ''), LinesDict)
         if line_name is not None:
@@ -2606,11 +2606,11 @@ def _resolve_named_spectrum_for_element(dss, element_data, default_spectrum, spe
 
 def create_load_element(dss, element_data, element_name, element_id, BusbarsDictVoltage, BusbarsDictConnectionToName, LoadsDict, LoadsDictId, created_elements, execute_dss_command=None):
     """Create a load element in OpenDSS (handles both Load and Motor types)"""
-    
+
     # Check for duplicates - skip if already created
     if element_name in created_elements:
         return
-    
+
     bus_connection = element_data.get('bus')
     if bus_connection:
         # Frontend now sends bus names in the correct format (mxCell_126)
@@ -2621,14 +2621,14 @@ def create_load_element(dss, element_data, element_name, element_id, BusbarsDict
             bus_name = _sanitize_opendss_name(bus_connection_backend)
         # Get voltage from the bus data
         bus_voltage = BusbarsDictVoltage.get(bus_name)
-        
+
         if bus_voltage is None:
-            return                 
-        
+            return
+
         # Detect if this is a Motor or regular Load
         element_type = element_data.get('typ', '')
         is_motor = element_type.startswith('Motor')
-        
+
         if is_motor:
             import math
             # Motor: calculate P and Q to match pandapower's motor model
@@ -2637,20 +2637,20 @@ def create_load_element(dss, element_data, element_name, element_id, BusbarsDict
             efficiency_raw = float(element_data.get('efficiency_percent', 0.9))
             loading_raw = float(element_data.get('loading_percent', efficiency_raw))
             scaling = float(element_data.get('scaling', 1.0))
-            
+
             # Detect if values are fractions (<=1) or actual percentages (>1)
             efficiency = efficiency_raw if efficiency_raw > 1 else efficiency_raw * 100
             loading = loading_raw if loading_raw > 1 else loading_raw * 100
-            
+
             # P_elec = P_mech * (loading% / 100) / (efficiency% / 100) * scaling
             if efficiency > 0:
                 p_mw = pn_mw * (loading / 100.0) / (efficiency / 100.0) * scaling
             else:
                 p_mw = pn_mw * scaling
-            
+
             # Use cos_phi (same as pandapower), fall back to cos_phi_n
             cos_phi = float(element_data.get('cos_phi', 0) or element_data.get('cos_phi_n', 0.85))
-            
+
             # Q = P * tan(acos(cos_phi))
             if cos_phi > 0 and cos_phi < 1.0:
                 q_mvar = p_mw * math.tan(math.acos(cos_phi))
@@ -2660,26 +2660,26 @@ def create_load_element(dss, element_data, element_name, element_id, BusbarsDict
             # Regular Load: get P and Q directly
             p_mw_raw = element_data.get('p_mw')
             q_mvar_raw = element_data.get('q_mvar')
-            
+
             # Convert to float
             p_mw = float(p_mw_raw)
             q_mvar = float(q_mvar_raw)
-        
+
         # Convert to kW and kVar
         p_kw = p_mw * 1000
-        q_kvar = q_mvar * 1000             
-        
+        q_kvar = q_mvar * 1000
+
         load_name = element_name.replace(' ', '_')
-        
+
         try:
             # Create load command string
             # Signed Q: abs() turned capacitive loads (case39, case300) inductive.
             load_cmd = f"New Load.{load_name} Bus1={bus_name} kV={bus_voltage} kW={p_kw} kvar={q_kvar}"
-            
+
             # For motors, add model parameter
             if is_motor:
                 load_cmd += " model=1"  # Constant P+jQ model for motors
-            
+
             # Append harmonic analysis properties if provided
             spectrum = element_data.get('spectrum', 'defaultload')
             if spectrum and spectrum.lower() != 'none':
@@ -2748,13 +2748,13 @@ def create_load_element(dss, element_data, element_name, element_id, BusbarsDict
                     load_cmd += f" XRharm={float(xr_harm)}"
                 except (ValueError, TypeError):
                     pass
-            
+
             # Create load using OpenDSS command
             execute_dss_command(load_cmd)
-            
+
             # Handle in_service status AFTER creating the element
             in_service = element_data.get('in_service', True)
-            
+
             # Convert to boolean for comparison
             is_in_service = True
             if isinstance(in_service, bool):
@@ -2763,17 +2763,17 @@ def create_load_element(dss, element_data, element_name, element_id, BusbarsDict
                 is_in_service = in_service.lower() not in ['false', 'no', '0']
             elif in_service in [0, None]:
                 is_in_service = False
-            
+
             if not is_in_service:
                 cmd = f'Load.{load_name}.enabled=no'
                 print(f"[OpenDSS] {cmd}")
                 dss.Text.Command(cmd)
             # print(f"Command: {load_cmd}")  # Reduced logging
-            
+
             LoadsDict[element_name] = load_name
             LoadsDictId[element_name] = element_id
             created_elements.add(element_name)
-            
+
         except Exception as e:
             print(f"Warning: OpenDSS element '{element_name}' not created: {e}")
     else:
@@ -2817,11 +2817,11 @@ def create_static_generator_element(dss, element_data, element_name, element_id,
                                     break
             except (json.JSONDecodeError, TypeError, ValueError, KeyError):
                 pass
-    
+
     # Check for duplicates - skip if already created
     if element_name in created_elements:
         return
-    
+
     bus_connection = element_data.get('bus')
     if bus_connection:
         # Frontend now sends bus names in the correct format (mxCell_126)
@@ -2831,7 +2831,7 @@ def create_static_generator_element(dss, element_data, element_name, element_id,
         else:
             bus_name = _sanitize_opendss_name(bus_connection_backend)
         bus_voltage = BusbarsDictVoltage.get(bus_name)
-        
+
         # Validate voltage is available
         if bus_voltage is None:
             error_msg = (
@@ -2840,7 +2840,7 @@ def create_static_generator_element(dss, element_data, element_name, element_id,
                 f"Available buses with voltage: {list(BusbarsDictVoltage.keys())}"
             )
             raise ValueError(error_msg)
-        
+
         if bus_voltage is not None:
             # Handle both regular and asymmetric static generators
             if 'p_a_mw' in element_data and 'p_b_mw' in element_data and 'p_c_mw' in element_data:
@@ -2855,13 +2855,13 @@ def create_static_generator_element(dss, element_data, element_name, element_id,
             # Convert to float
             p_mw = _dss_float(p_mw_raw)
             q_mvar = _dss_float(q_mvar_raw)
-            
+
             # Convert to kW and kVar
             p_kw = p_mw * 1000
-            q_kvar = q_mvar * 1000        
-            
+            q_kvar = q_mvar * 1000
+
             gen_name = element_name.replace(' ', '_')
-            
+
             try:
                 # Model=1 = constant kW and kvar, the PQ injection a pandapower sgen represents.
                 # Model=3 is constant kW / constant kV, which pins the terminal at 1.0 pu and lets
@@ -2873,7 +2873,7 @@ def create_static_generator_element(dss, element_data, element_name, element_id,
                     f"kW={p_kw:.3f} kvar={q_kvar:.3f} Model=1 "
                     f"Vminpu=0.5 Vmaxpu=2.0"
                 )
-                
+
                 # Append harmonic analysis properties if provided
                 spec_name = _sanitize_opendss_name(f"harm_sgen_{gen_name}")
                 spectrum_resolved = _resolve_named_spectrum_for_element(
@@ -2892,12 +2892,12 @@ def create_static_generator_element(dss, element_data, element_name, element_id,
                         gen_cmd += f" XRdp={float(xrdp)}"
                     except (ValueError, TypeError):
                         pass
-                
+
                 execute_dss_command(gen_cmd)
-                
+
                 # Handle in_service status AFTER creating the element
                 in_service = element_data.get('in_service', True)
-                
+
                 # Convert to boolean for comparison
                 is_in_service = True
                 if isinstance(in_service, bool):
@@ -2906,18 +2906,18 @@ def create_static_generator_element(dss, element_data, element_name, element_id,
                     is_in_service = in_service.lower() not in ['false', 'no', '0']
                 elif in_service in [0, None]:
                     is_in_service = False
-                
+
                 if not is_in_service:
                     cmd = f'Generator.{gen_name}.enabled=no'
                     print(f"[OpenDSS] {cmd}")
                     dss.Text.Command(cmd)
                 # print(f"? Command: {gen_cmd}")  # Reduced logging
-                
+
                 # Store in GeneratorsDict
                 GeneratorsDict[element_name] = gen_name
                 GeneratorsDictId[element_name] = element_id
                 created_elements.add(element_name)
-                
+
             except Exception as e:
                 pass
         else:
@@ -2938,11 +2938,11 @@ def _dss_float(value, default=0.0):
 
 def create_generator_element(dss, element_data, element_name, element_id, BusbarsDictVoltage, BusbarsDictConnectionToName, GeneratorsDict, GeneratorsDictId, created_elements, execute_dss_command=None):
     """Create a generator element in OpenDSS"""
-    
+
     # Check for duplicates - skip if already created
     if element_name in created_elements:
         return
-    
+
     bus_connection = element_data.get('bus')
     if bus_connection:
         # Frontend now sends bus names in the correct format (mxCell_126)
@@ -2953,10 +2953,10 @@ def create_generator_element(dss, element_data, element_name, element_id, Busbar
             bus_name = _sanitize_opendss_name(bus_connection_backend)
         # Get voltage from the bus data
         bus_voltage = BusbarsDictVoltage.get(bus_name)
-        
+
         if bus_voltage is None:
              #  ? Generator {element_name} cannot be created - no voltage information for bus {bus_name})
-            return         
+            return
         # Get generator parameters with proper null handling
         p_mw_raw = element_data.get('p_mw')
         q_mvar_raw = element_data.get('q_mvar', 0)
@@ -2968,10 +2968,10 @@ def create_generator_element(dss, element_data, element_name, element_id, Busbar
         q_mvar = _dss_float(q_mvar_raw)
         vm_pu = _dss_float(vm_pu_raw, 1.0)
         cos_phi = _dss_float(cos_phi_raw, 0.85)
-        
+
         # Convert to kW and kVar
         p_kw = p_mw * 1000
-        
+
         # If q_mvar is 0, calculate from cos_phi (matching pandapower generator behavior)
         if q_mvar == 0 and p_mw > 0 and cos_phi > 0 and cos_phi < 1.0:
             import math
@@ -3000,33 +3000,33 @@ def create_generator_element(dss, element_data, element_name, element_id, Busbar
                 f"kW={p_kw} kvar={q_kvar} Model=3{pf_part} Vpu={vpu_sync} "
                 f"Vminpu=0.5 Vmaxpu=2.0 Maxkvar={maxkvar_sync:.3f} Minkvar={-maxkvar_sync:.3f}"
             )
-            
+
             # Add fault study parameters if provided (sub-transient reactance/resistance)
             xdss_pu_raw = element_data.get('xdss_pu')
             rdss_ohm_raw = element_data.get('rdss_ohm')
             sn_mva_raw = element_data.get('sn_mva')
-            
+
             # Convert to float safely
             xdss_pu = _dss_float(xdss_pu_raw, 0.0)
             rdss_ohm = _dss_float(rdss_ohm_raw, 0.0)
             sn_mva = _dss_float(sn_mva_raw, 0.0)
-            
+
             # kVA rating - only add if meaningful (non-zero)
             if sn_mva > 0:
                 gen_cmd += f" kva={sn_mva * 1000}"
-            
+
             # Xdp/Xdpp - only add if meaningful (non-zero)
             if xdss_pu > 0:
                 gen_cmd += f" Xdp={xdss_pu}"
                 gen_cmd += f" Xdpp={xdss_pu}"
-            
+
             # XRdp: X/R ratio for fault studies
             if xdss_pu > 0 and rdss_ohm > 0 and sn_mva > 0:
                 bus_kv = float(BusbarsDictVoltage.get(bus_name, 1.0))
                 x_ohm = xdss_pu * (bus_kv ** 2) / sn_mva
                 xr_ratio = x_ohm / rdss_ohm
                 gen_cmd += f" XRdp={xr_ratio}"
-            
+
             # Harmonic analysis properties
             spec_name = _sanitize_opendss_name(f"harm_gen_{element_name}")
             spectrum_resolved = _resolve_named_spectrum_for_element(
@@ -3051,10 +3051,10 @@ def create_generator_element(dss, element_data, element_name, element_id, Busbar
 
             # Create generator using OpenDSS command
             execute_dss_command(gen_cmd)
-            
+
             # Handle in_service status AFTER creating the element
             in_service = element_data.get('in_service', True)
-            
+
             # Convert to boolean for comparison
             is_in_service = True
             if isinstance(in_service, bool):
@@ -3063,7 +3063,7 @@ def create_generator_element(dss, element_data, element_name, element_id, Busbar
                 is_in_service = in_service.lower() not in ['false', 'no', '0']
             elif in_service in [0, None]:
                 is_in_service = False
-            
+
             if not is_in_service:
                 cmd = f'Generator.{element_name}.enabled=no'
                 print(f"[OpenDSS] {cmd}")
@@ -3145,20 +3145,20 @@ def vector_group_to_opendss_conns(vector_group):
     """
     if not vector_group:
         return "wye wye"  # Default
-    
+
     # Convert to uppercase for easier parsing
     vg = vector_group.upper()
-    
+
     # Mapping for connection types
     conn_map = {
         'Y': 'wye',
         'D': 'delta',
         'Z': 'zigzag'
     }
-    
+
     # Parse HV connection (first character)
     hv_conn = conn_map.get(vg[0], 'wye')
-    
+
     # Parse LV connection (after 'N' if present, or second character)
     if len(vg) >= 2:
         # Skip 'N' if present (indicates neutral/grounded)
@@ -3169,7 +3169,7 @@ def vector_group_to_opendss_conns(vector_group):
             lv_conn = 'wye'
     else:
         lv_conn = 'wye'
-    
+
     return f"{hv_conn} {lv_conn}"
 
 
@@ -3337,11 +3337,11 @@ def create_transformer3w_element(dss, element_data, element_name, element_id, Bu
 
 def create_transformer_element(dss, element_data, element_name, element_id, BusbarsDictVoltage, BusbarsDictConnectionToName, TransformersDict, TransformersDictId, created_elements, execute_dss_command=None):
     """Create a transformer element in OpenDSS"""
-    
+
     # Check for duplicates - skip if already created
     if element_name in created_elements:
         return
-    
+
     bus_from_ref = element_data.get('busFrom') or element_data.get('hv_bus')
     bus_to_ref = element_data.get('busTo') or element_data.get('lv_bus')
 
@@ -3349,24 +3349,24 @@ def create_transformer_element(dss, element_data, element_name, element_id, Busb
         # Frontend now sends bus names in the correct format (mxCell_126)
         bus_from_ref_backend = bus_from_ref
         bus_to_ref_backend = bus_to_ref
-        
+
         # Resolve bus names from references (could be IDs or names)
         if bus_from_ref_backend in BusbarsDictConnectionToName:
             bus_from_name = BusbarsDictConnectionToName[bus_from_ref_backend]
         else:
             bus_from_name = _sanitize_opendss_name(bus_from_ref_backend)
-            
+
         if bus_to_ref_backend in BusbarsDictConnectionToName:
             bus_to_name = BusbarsDictConnectionToName[bus_to_ref_backend]
         else:
             bus_to_name = _sanitize_opendss_name(bus_to_ref_backend)
-        
-        
+
+
         try:
             # Get voltage ratings from the connected buses
             bus_from_voltage = BusbarsDictVoltage.get(bus_from_name)
             bus_to_voltage = BusbarsDictVoltage.get(bus_to_name)
-            
+
             # Get transformer parameters from frontend data - no defaults
             sn_mva_raw = element_data.get('sn_mva')
             vk_percent_raw = element_data.get('vk_percent')
@@ -3386,7 +3386,7 @@ def create_transformer_element(dss, element_data, element_name, element_id, Busb
                     f"Available buses with voltage: {list(BusbarsDictVoltage.keys())}"
                 )
                 raise ValueError(error_msg)
-            
+
             if bus_to_voltage is None:
                 error_msg = (
                     f"Missing voltage information for bus '{bus_to_name}' connected to transformer '{element_name}'.\n\n"
@@ -3396,8 +3396,8 @@ def create_transformer_element(dss, element_data, element_name, element_id, Busb
                     f"Available buses with voltage: {list(BusbarsDictVoltage.keys())}"
                 )
                 raise ValueError(error_msg)
-           
-            
+
+
             # Convert to float
             sn_mva = float(sn_mva_raw)
             vk_percent = float(vk_percent_raw)
@@ -3419,13 +3419,13 @@ def create_transformer_element(dss, element_data, element_name, element_id, Busb
                 bus_hv_name, bus_lv_name = bus_from_name, bus_to_name
             else:
                 bus_hv_name, bus_lv_name = bus_to_name, bus_from_name
-            
+
             # Convert MVA to kVA
             sn_kva = sn_mva * 1000
-            
+
             # Convert vector group to OpenDSS connection format
             conns = vector_group_to_opendss_conns(vector_group)
-            
+
             # Get loss parameters from frontend
             # "null" losses/taps (CIGRE and imported transformers) raised here and the transformer was
             # silently left out, so everything behind it had 0 V.
@@ -3443,7 +3443,7 @@ def create_transformer_element(dss, element_data, element_name, element_id, Busb
                 # Tap on LV side (winding 2)
                 tap_hv = 1.0
                 tap_lv = 1.0 + tap_change
-            
+
             # Calculate no-load loss percentage from iron losses
             # %noloadloss = (total_iron_losses_kw / rated_kVA) * 100
             # This is a scalar property in OpenDSS applied to the transformer core
@@ -3451,12 +3451,12 @@ def create_transformer_element(dss, element_data, element_name, element_id, Busb
                 noloadloss_percent = (pfe_kw / sn_kva) * 100
             else:
                 noloadloss_percent = 0
-            
+
             # Split the winding resistance between HV and LV sides
             # Total %Rs should be split approximately 50/50 between windings for typical transformers
             rs_hv = vkr_percent / 2.0
             rs_lv = vkr_percent / 2.0
-            
+
             # CRITICAL: OpenDSS XHL is the REACTANCE component only (not total impedance)
             # pandapower vk_percent = |Z_sc| = sqrt(vkr_percent^2 + vkx_percent^2)
             # OpenDSS XHL = vkx_percent = sqrt(vk_percent^2 - vkr_percent^2)
@@ -3464,31 +3464,31 @@ def create_transformer_element(dss, element_data, element_name, element_id, Busb
                 xhl_percent = math.sqrt(vk_percent**2 - vkr_percent**2)
             else:
                 xhl_percent = vk_percent  # Fallback: if vkr >= vk (shouldn't happen)
-            
+
             # Create complete OpenDSS transformer command with calculated taps and losses
             # XHL = reactive component, %Rs = resistive components per winding
             transformer_cmd = f"New Transformer.{element_name} Phases=3 Windings=2 Buses=({bus_hv_name} {bus_lv_name}) Conns=({conns}) kVs=({kv_hv} {kv_lv}) kVAs=({sn_kva} {sn_kva}) XHL={xhl_percent} %Rs=[{rs_hv} {rs_lv}] Taps=[{tap_hv} {tap_lv}]"
-            
+
             # Add loss parameters if they are non-zero
             # %noloadloss and %imag are scalar properties in OpenDSS (not per-winding arrays)
             if noloadloss_percent > 0:
                 transformer_cmd += f" %noloadloss={noloadloss_percent}"
-            
+
             # %imag is the magnetizing current as % of rated current (scalar property)
             if i0_percent > 0:
                 transformer_cmd += f" %imag={i0_percent}"
-            
+
             # Harmonic analysis property: XRConst
             # When Yes, X/R ratio is constant for all frequencies (series RL model)
             xr_const = element_data.get('XRConst', 'No')
             if xr_const and str(xr_const).lower() in ('yes', 'true'):
                 transformer_cmd += " XRConst=Yes"
-            
+
             execute_dss_command(transformer_cmd)
-            
+
             # Handle in_service status AFTER creating the element
             in_service = element_data.get('in_service', True)
-            
+
             # Convert to boolean for comparison
             is_in_service = True
             if isinstance(in_service, bool):
@@ -3497,20 +3497,20 @@ def create_transformer_element(dss, element_data, element_name, element_id, Busb
                 is_in_service = in_service.lower() not in ['false', 'no', '0']
             elif in_service in [0, None]:
                 is_in_service = False
-            
+
             if not is_in_service:
                 cmd = f'Transformer.{element_name}.enabled=no'
                 print(f"[OpenDSS] {cmd}")
                 dss.Text.Command(cmd)
             # print(f"Command: {transformer_cmd}")  # Reduced logging
-            
+
             # Log loss parameters if they are included
             if noloadloss_percent > 0 or i0_percent > 0:
                 pass
             TransformersDict[element_name] = element_name
             TransformersDictId[element_name] = element_id
             created_elements.add(element_name)
-            
+
         except Exception as e:
             _opendss_warn(f"Transformer '{element_data.get('userFriendlyName') or element_name}' "
                           f"was left out of the OpenDSS model: {e}")
@@ -3561,11 +3561,11 @@ def create_ssc_element(dss, element_data, element_name, BusbarsDictVoltage, Busb
 
 def create_shunt_reactor_element(dss, element_data, element_name, element_id, BusbarsDictVoltage, BusbarsDictConnectionToName, ShuntsDict, ShuntsDictId, created_elements, execute_dss_command=None):
     """Create a shunt reactor element in OpenDSS"""
-    
+
     # Check for duplicates - skip if already created
     if element_name in created_elements:
         return
-    
+
     bus_connection = element_data.get('bus')
     if bus_connection:
         # Frontend now sends bus names in the correct format (mxCell_126)
@@ -3576,7 +3576,7 @@ def create_shunt_reactor_element(dss, element_data, element_name, element_id, Bu
             bus_name = _sanitize_opendss_name(bus_connection_backend)
         # Get voltage from the bus data
         bus_voltage = BusbarsDictVoltage.get(bus_name)
-        
+
         # Validate voltage is available
         if bus_voltage is None:
             error_msg = (
@@ -3585,7 +3585,7 @@ def create_shunt_reactor_element(dss, element_data, element_name, element_id, Bu
                 f"Available buses with voltage: {list(BusbarsDictVoltage.keys())}"
             )
             raise ValueError(error_msg)
-        
+
         # Nominal P/Q at 1.0 pu — same step / characteristic-table rules as pandapower.
         q_fallback = _opendss_float(element_data.get('q_mvar'), 0.0)
         p_fallback = _opendss_float(element_data.get('p_mw'), 0.0)
@@ -3637,7 +3637,7 @@ def create_shunt_reactor_element(dss, element_data, element_name, element_id, Bu
                 cap_cmd = (f"New Capacitor.{reactor_name} Bus1={bus_name} Phases=3 "
                            f"kV={bus_voltage} kvar={abs(q_kvar):.0f}")
                 execute_dss_command(cap_cmd)
-            
+
             in_service = element_data.get('in_service', True)
             is_in_service = True
             if isinstance(in_service, bool):
@@ -3646,7 +3646,7 @@ def create_shunt_reactor_element(dss, element_data, element_name, element_id, Bu
                 is_in_service = in_service.lower() not in ['false', 'no', '0']
             elif in_service in [0, None]:
                 is_in_service = False
-            
+
             if not is_in_service:
                 cmd = f'{dss_class}.{reactor_name}.enabled=no'
                 print(f"[OpenDSS] {cmd}")
@@ -3697,11 +3697,11 @@ def create_shunt_reactor_element(dss, element_data, element_name, element_id, Bu
         pass
 def create_capacitor_element(dss, element_data, element_name, element_id, BusbarsDictVoltage, BusbarsDictConnectionToName, CapacitorsDict, CapacitorsDictId, created_elements, execute_dss_command=None):
     """Create a capacitor element in OpenDSS"""
-    
+
     # Check for duplicates - skip if already created
     if element_name in created_elements:
         return
-    
+
     bus_connection = element_data.get('bus')
     if bus_connection:
         # Frontend now sends bus names in the correct format (mxCell_126)
@@ -3711,7 +3711,7 @@ def create_capacitor_element(dss, element_data, element_name, element_id, Busbar
         else:
             bus_name = _sanitize_opendss_name(bus_connection_backend)
         bus_voltage = BusbarsDictVoltage.get(bus_name)
-        
+
         # Validate voltage is available
         if bus_voltage is None:
             error_msg = (
@@ -3720,32 +3720,32 @@ def create_capacitor_element(dss, element_data, element_name, element_id, Busbar
                 f"Available buses with voltage: {list(BusbarsDictVoltage.keys())}"
             )
             raise ValueError(error_msg)
-        
+
         if bus_voltage is not None:
             # Get capacitor parameters with proper null handling
             q_mvar_raw = element_data.get('q_mvar')
-            
+
             # Check if required parameter is present
             if q_mvar_raw is None:
                # ? Capacitor {element_name} cannot be created - missing q_mvar parameter")
                 return
-            
+
             # Convert to float
             q_mvar = float(q_mvar_raw)
-            
+
             # Convert to kVar
-            q_kvar = q_mvar * 1000           
-            
-            
+            q_kvar = q_mvar * 1000
+
+
             try:
                 # Use bus name directly - OpenDSS will create bus automatically
                 simple_cmd = f"New Capacitor.{element_name} Bus1={bus_name} kvar={abs(q_kvar)} kV={bus_voltage}"
                 execute_dss_command(simple_cmd)
                 # print(f"Command: {simple_cmd}")  # Reduced logging
-                
+
                 # Handle in_service status AFTER creating the element
                 in_service = element_data.get('in_service', True)
-                
+
                 # Convert to boolean for comparison
                 is_in_service = True
                 if isinstance(in_service, bool):
@@ -3754,7 +3754,7 @@ def create_capacitor_element(dss, element_data, element_name, element_id, Busbar
                     is_in_service = in_service.lower() not in ['false', 'no', '0']
                 elif in_service in [0, None]:
                     is_in_service = False
-                
+
                 if not is_in_service:
                     cmd = f'Capacitor.{element_name}.enabled=no'
                     print(f"[OpenDSS] {cmd}")
@@ -3763,7 +3763,7 @@ def create_capacitor_element(dss, element_data, element_name, element_id, Busbar
                 CapacitorsDict[element_name] = element_name
                 CapacitorsDictId[element_name] = element_id
                 created_elements.add(element_name)
-                
+
             except Exception as e:
                 pass
         else:
@@ -4091,11 +4091,11 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
     Maps pandapower parameters to OpenDSS and supports OpenDSS-specific properties.
     Reference: https://opendss.epri.com/Properties5.html
     """
-    
+
     # Check for duplicates - skip if already created
     if element_name in created_elements:
         return
-    
+
     bus_connection = element_data.get('bus')
     if bus_connection:
         # Frontend now sends bus names in the correct format (mxCell_126)
@@ -4105,7 +4105,7 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
         else:
             bus_name = _sanitize_opendss_name(bus_connection_backend)
         bus_voltage = BusbarsDictVoltage.get(bus_name)
-        
+
         # Validate voltage is available
         if bus_voltage is None:
             error_msg = (
@@ -4114,11 +4114,11 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                 f"Available buses with voltage: {list(BusbarsDictVoltage.keys())}"
             )
             raise ValueError(error_msg)
-        
+
         if bus_voltage is not None:
             # Get storage parameters
             p_mw_raw = element_data.get('p_mw')
-            q_mvar_raw = element_data.get('q_mvar')           
+            q_mvar_raw = element_data.get('q_mvar')
             # Convert to float
             p_mw = _dss_float(p_mw_raw, 0.0)
             q_mvar = _dss_float(q_mvar_raw, 0.0)
@@ -4128,7 +4128,7 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                 p_mw, q_mvar, _, _ = resolve_storage_pq(element_data)
             except Exception:
                 pass
-            
+
             # Convert to kW and kVar (OpenDSS uses kW/kvar)
             p_kw = p_mw * 1000
             q_kvar = q_mvar * 1000
@@ -4154,7 +4154,7 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
             # Rated apparent power (kVA) from sn_mva
             sn_mva = float(element_data.get('sn_mva', 0) or 0)
             kva_rated = sn_mva * 1000 if sn_mva > 0 else kw_rated
-                        
+
             try:
                 # Negate q_kvar: Pandapower uses load convention (positive=absorbing),
                 # OpenDSS Storage uses generator convention (positive=supplying)
@@ -4219,7 +4219,7 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                     f"kW={kw_dispatch} kvar={kvar_opendss}{qcap_suffix} "
                     f"State={storage_state}{pf_suffix}"
                 )
-                
+
                 # Append harmonic analysis spectrum if provided
                 spectrum = element_data.get('spectrum', 'default')
                 if spectrum and spectrum.lower() not in ('none', ''):
@@ -4232,12 +4232,12 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                             simple_cmd += " spectrum=default"
                     else:
                         simple_cmd += f" spectrum={spectrum}"
-                
+
                 execute_dss_command(simple_cmd)
-                
+
                 # Apply follow-up OpenDSS properties via Text.Command
                 follow_up_cmds = []
-                
+
                 # soc_percent -> %stored (state of charge)
                 soc_percent = element_data.get('soc_percent')
                 if soc_percent is not None:
@@ -4247,7 +4247,7 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                             follow_up_cmds.append(f'Storage.{element_name}.%stored={pct_stored}')
                     except (TypeError, ValueError):
                         pass
-                
+
                 # min_e_mwh / max_e_mwh -> %reserve (percent of rated kWh held in reserve)
                 # Skip when pct_reserve >= 100% as that would block all discharge
                 min_e_mwh = element_data.get('min_e_mwh')
@@ -4260,7 +4260,7 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                             follow_up_cmds.append(f'Storage.{element_name}.%reserve={pct_reserve}')
                     except (TypeError, ValueError):
                         pass
-                
+
                 # OpenDSS-specific: %Charge, %Discharge (percent of rated kW)
                 pct_charge = element_data.get('pct_charge')
                 if pct_charge is not None:
@@ -4268,14 +4268,14 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                         follow_up_cmds.append(f'Storage.{element_name}.%Charge={float(pct_charge)}')
                     except (TypeError, ValueError):
                         pass
-                
+
                 pct_discharge = element_data.get('pct_discharge')
                 if pct_discharge is not None:
                     try:
                         follow_up_cmds.append(f'Storage.{element_name}.%Discharge={float(pct_discharge)}')
                     except (TypeError, ValueError):
                         pass
-                
+
                 # OpenDSS-specific: %EffCharge, %EffDischarge
                 pct_eff_charge = element_data.get('pct_eff_charge')
                 if pct_eff_charge is not None:
@@ -4283,7 +4283,7 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                         follow_up_cmds.append(f'Storage.{element_name}.%EffCharge={float(pct_eff_charge)}')
                     except (TypeError, ValueError):
                         pass
-                
+
                 pct_eff_discharge = element_data.get('pct_eff_discharge')
                 if pct_eff_discharge is not None:
                     try:
@@ -4340,7 +4340,7 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                     state = element_data.get('state')
                     if state and str(state).upper() in ('IDLING', 'CHARGING', 'DISCHARGING'):
                         follow_up_cmds.append(f'Storage.{element_name}.State={str(state).upper()}')
-                
+
                 # OpenDSS-specific: DispMode (DEFAULT, FOLLOW, EXTERNAL, LOADLEVEL, PRICE)
                 disp_mode = element_data.get('disp_mode')
                 if disp_mode and str(disp_mode).upper() in ('DEFAULT', 'FOLLOW', 'EXTERNAL', 'LOADLEVEL', 'PRICE'):
@@ -4351,7 +4351,7 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                 if p_kw != 0:
                     follow_up_cmds.append(f'Storage.{element_name}.State={storage_state}')
                     follow_up_cmds.append(f'Storage.{element_name}.kW={kw_dispatch}')
-                
+
                 for cmd in follow_up_cmds:
                     if execute_dss_command:
                         execute_dss_command(cmd)
@@ -4365,7 +4365,7 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                     'pct_idling_kw': float(element_data.get('pct_idling_kw') or 1),
                     'user_name': str(element_data.get('userFriendlyName') or element_data.get('name') or element_name),
                 }
-                
+
                 # InvControl for voltage-dependent inverter modes (Q-V droop, Watt-PF, ...)
                 try:
                     create_invcontrol_for_der(
@@ -4382,10 +4382,10 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                     else:
                         dss.Text.Command(_st_cmd)
                         dss.Text.Command(_kw_cmd)
-                
+
                 # Handle in_service status AFTER creating the element
                 in_service = element_data.get('in_service', True)
-                
+
                 # Convert to boolean for comparison
                 is_in_service = True
                 if isinstance(in_service, bool):
@@ -4394,17 +4394,17 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
                     is_in_service = in_service.lower() not in ['false', 'no', '0']
                 elif in_service in [0, None]:
                     is_in_service = False
-                
+
                 if not is_in_service:
                     cmd = f'Storage.{element_name}.enabled=no'
                     print(f"[OpenDSS] {cmd}")
                     dss.Text.Command(cmd)
-       
-                
+
+
                 StoragesDict[element_name] = element_name
                 StoragesDictId[element_name] = element_id
                 created_elements.add(element_name)
-                
+
             except Exception as e:
                 pass
         else:
@@ -4413,11 +4413,11 @@ def create_storage_element(dss, element_data, element_name, element_id, BusbarsD
         pass
 def create_pvsystem_element(dss, element_data, element_name, element_id, BusbarsDictVoltage, BusbarsDictConnectionToName, PVSystemsDict, PVSystemsDictId, created_elements, execute_dss_command=None):
     """Create a PVSystem element in OpenDSS with comprehensive parameter support"""
-    
+
     # Check for duplicates - skip if already created
     if element_name in created_elements:
         return
-    
+
     bus_connection = element_data.get('bus')
     if bus_connection:
         # Frontend now sends bus names in the correct format (mxCell_126)
@@ -4440,19 +4440,19 @@ def create_pvsystem_element(dss, element_data, element_name, element_id, Busbars
         if bus_voltage is not None:
             # Extract ONLY VALIDATED PVSystem parameters from frontend data
             # These parameters are confirmed to work in OpenDSS
-            
+
             # Basic required parameters
             irradiance_raw = element_data.get('irradiance')
             pmpp_raw = element_data.get('pmpp')
             temperature_raw = element_data.get('temperature')
             phases_raw = element_data.get('phases')
             kv_raw = element_data.get('kv')
-            
+
             # Power parameters
             pf_raw = element_data.get('pf')
             kvar_raw = element_data.get('kvar')
             kva_raw = element_data.get('kva')
-            
+
             # Cut-in/Cut-out parameters (frontend sends as per-unit 0.1, needs to be converted to percentage 10%)
             cutin_raw = element_data.get('cutin')
             cutout_raw = element_data.get('cutout')
@@ -4471,9 +4471,9 @@ def create_pvsystem_element(dss, element_data, element_name, element_id, Busbars
                 # Create PVSystem command string with ONLY VALIDATED OpenDSS parameters
                 # Based on OpenDSS documentation and user validation
                 pv_cmd = f"New PVSystem.{element_name} phases={phases} Bus1={bus_name} kV={kv} irradiance={irradiance} Pmpp={pmpp} Temperature={temperature}"
-                
-     
-                
+
+
+
                 # Add power parameters (VALIDATED - these work in OpenDSS)
                 if pf_raw is not None:
                     pv_cmd += f" pf={pf}"
@@ -4481,7 +4481,7 @@ def create_pvsystem_element(dss, element_data, element_name, element_id, Busbars
                     pv_cmd += f" kvar={kvar}"
                 if kva_raw is not None:
                     pv_cmd += f" kVA={kva}"
-                
+
                 # Add cut-in/cut-out (VALIDATED - frontend sends as per-unit, OpenDSS expects percentage)
                 if cutin_raw is not None:
                     cutin_percent = float(cutin_raw) * 100  # Convert 0.1 to 10%
@@ -4532,7 +4532,7 @@ def create_pvsystem_element(dss, element_data, element_name, element_id, Busbars
 
                 # Handle in_service status AFTER creating the element
                 in_service = element_data.get('in_service', True)
-                
+
                 # Convert to boolean for comparison
                 is_in_service = True
                 if isinstance(in_service, bool):
@@ -4541,7 +4541,7 @@ def create_pvsystem_element(dss, element_data, element_name, element_id, Busbars
                     is_in_service = in_service.lower() not in ['false', 'no', '0']
                 elif in_service in [0, None]:
                     is_in_service = False
-                
+
                 if not is_in_service:
                     cmd = f'PVSystem.{element_name}.enabled=no'
                     print(f"[OpenDSS] {cmd}")
@@ -4559,11 +4559,11 @@ def create_pvsystem_element(dss, element_data, element_name, element_id, Busbars
         pass
 def create_external_grid_element(dss, element_data, element_name, element_id, BusbarsDictVoltage, BusbarsDictConnectionToName, created_elements, execute_dss_command=None):
     """Create an external grid element in OpenDSS"""
-    
+
     # Check for duplicates - skip if already created
     if element_name in created_elements:
         return
-    
+
     bus_connection = element_data.get('bus')
     if bus_connection:
         # Frontend now sends bus names in the correct format (mxCell_126)
@@ -4572,8 +4572,8 @@ def create_external_grid_element(dss, element_data, element_name, element_id, Bu
             bus_name = BusbarsDictConnectionToName[bus_connection_backend]
         else:
             bus_name = _sanitize_opendss_name(bus_connection_backend)
-        bus_voltage = BusbarsDictVoltage.get(bus_name)        
-     
+        bus_voltage = BusbarsDictVoltage.get(bus_name)
+
         # Validate voltage is available
         if bus_voltage is None:
             error_msg = (
@@ -4582,13 +4582,13 @@ def create_external_grid_element(dss, element_data, element_name, element_id, Bu
                 f"Available buses with voltage: {list(BusbarsDictVoltage.keys())}"
             )
             raise ValueError(error_msg)
-     
+
         # Get external grid parameters
         vm_pu_raw = element_data.get('vm_pu')
-        
+
         # Convert to float
         vm_pu = float(vm_pu_raw)
-        
+
         # Validate and auto-correct vm_pu (OpenDSS Vsource 'pu' parameter)
         if vm_pu == 0:
             vm_pu = 1.0
@@ -4598,9 +4598,9 @@ def create_external_grid_element(dss, element_data, element_name, element_id, Bu
             print(f"WARNING: External Grid '{element_name}' has vm_pu={vm_pu}, "
                   f"which is unreasonably high. Auto-correcting to {corrected_vm_pu:.4f} p.u.")
             vm_pu = corrected_vm_pu
-        
+
         mode, imp_suffix, mvasc3 = _ext_grid_vsource_impedance(element_data, bus_voltage)
-        
+
         try:
             # Build spectrum parameter if provided (named spectrum or custom CSV -> New Spectrum.*)
             spec_name = _sanitize_opendss_name(f"harm_vsrc_{element_name}")
@@ -4611,7 +4611,7 @@ def create_external_grid_element(dss, element_data, element_name, element_id, Bu
                 spectrum_suffix = f" spectrum={spectrum_resolved}"
 
             imp_part = imp_suffix if imp_suffix else (f" mvasc3={mvasc3}" if mvasc3 else '')
-            
+
             if 'circuit_source_configured' not in created_elements:
                 # First external grid: configure the default Circuit source directly.
                 # When 'New Circuit' is called, OpenDSS creates a default Vsource named
@@ -4630,10 +4630,10 @@ def create_external_grid_element(dss, element_data, element_name, element_id, Bu
                 external_grid_cmd = (f"New Vsource.{element_name} Bus1={bus_name} basekv={bus_voltage} "
                                      f"pu={vm_pu} Phases=3 angle=0{imp_part}{spectrum_suffix}")
                 execute_dss_command(external_grid_cmd)
-            
+
             # Handle in_service status AFTER creating the element
             in_service = element_data.get('in_service', True)
-            
+
             # Convert to boolean for comparison
             is_in_service = True
             if isinstance(in_service, bool):
@@ -4642,7 +4642,7 @@ def create_external_grid_element(dss, element_data, element_name, element_id, Bu
                 is_in_service = in_service.lower() not in ['false', 'no', '0']
             elif in_service in [0, None]:
                 is_in_service = False
-            
+
             if not is_in_service:
                 # For the first external grid (mapped to source), we edit it
                 if 'circuit_source_element:' + element_name in created_elements:
@@ -4654,9 +4654,9 @@ def create_external_grid_element(dss, element_data, element_name, element_id, Bu
                     cmd = f'Vsource.{element_name}.enabled=no'
                     print(f"[OpenDSS] {cmd}")
                     dss.Text.Command(cmd)
-            
+
             created_elements.add(element_name)
-            
+
         except Exception as e:
             print(f"Warning: OpenDSS element '{element_name}' not created: {e}")
     else:
@@ -5224,13 +5224,13 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
         controlmode: Control mode (Static, Event, Time)
     """
     in_data = _without_dc_elements(in_data)
-    
+
     # OpenDSSDirect.py is already imported as dss at the module level
 
     # Initialize list to collect OpenDSS commands if export is requested
     opendss_commands = []
     _reset_opendss_warnings()
-    
+
     def execute_dss_command(command):
         """Execute DSS command and optionally collect it for export"""
         print(f"[OpenDSS] {command}")  # Log all commands
@@ -5243,7 +5243,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
             pass
         if export_commands:
             opendss_commands.append(command)
-    
+
     # Native OpenDSS Monte Carlo modes.  The individual Solve calls below are
     # intentional: OpenDSS exposes only the last solution after `Solve Number=N`,
     # so collecting sample-level statistics requires one native M1/M2/M3 solve per sample.
@@ -5262,19 +5262,19 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
 
     # Set OpenDSS circuit parameters
     f = frequency
-    
+
     # Auto-enable Time control when Storage uses InvControl (Volt-VAR, Watt-PF, etc.)
     effective_controlmode = controlmode
     if _in_data_needs_time_control(in_data):
         if str(controlmode).lower() == 'static':
             effective_controlmode = 'Time'
             print("[OpenDSS] InvControl detected - upgrading ControlMode Static -> Time")
-    
+
     # Pre-scan in_data for the first External Grid to embed its Vsource parameters
     # directly into "New Circuit". This avoids relying on "Edit Vsource.source" which
     # can silently fail in some opendssdirect versions, leaving zero voltage everywhere.
     ext_scan = _prescan_external_grid(in_data)
-    
+
     element_dicts = None
     if monte_carlo_mode:
         plan_queue = [{'label': str(mode), 'algorithm': algorithm,
@@ -5466,7 +5466,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
             )
 
     # Process results using the new output classes
-    
+
     # Initialize result lists
     busbarList = []
     linesList = []
@@ -5496,7 +5496,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                 pv_inv_mode_by_id[str(eid)] = mode
         except Exception:
             pass
-    
+
     # Aggregate P and Q per bus from CktElement powers
     bus_pq_kw = {}  # bus_name_lower -> (p_kw, q_kvar)
     try:
@@ -5536,7 +5536,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
         pass
 
     # Process bus results using actual OpenDSS data with proper symmetrical component calculation
-    
+
     # Build a mapping from OpenDSS bus numbers to our bus IDs
     # OpenDSS internally uses numeric bus IDs, we need to map them back
     BusbarsDict = {}
@@ -5544,37 +5544,37 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
     for bus_id in BusbarsDictConnectionToName.keys():
         BusbarsDict[bus_id] = nBusbar
         nBusbar += 1
-    
-    
-    
+
+
+
     # Track which buses have been processed to avoid duplicates
     processed_buses = set()
-    
+
     try:
         all_bus_names = dss.Circuit.AllBusNames()
 
-        
+
         # Process all buses from OpenDSS circuit
         for bus_name_from_list in all_bus_names:
             # Set active bus using the name from the list
             dss.Circuit.SetActiveBus(bus_name_from_list)
-            
+
             # Get the actual bus name (might be different from list name)
             actual_bus_name = dss.Bus.Name()
-            
+
             # Debug: Print bus names to identify source buses (commented out for less verbose logging)
             # print(f"  Processing bus from list: '{bus_name_from_list}', actual name: '{actual_bus_name}'")
-            
+
             # Skip sourcebus and source - OpenDSS's internal voltage source buses created by "New Circuit"
             # These are NOT the user's buses where External Grid VSources connect
-            if (actual_bus_name.lower() in ['sourcebus', 'source'] or 
+            if (actual_bus_name.lower() in ['sourcebus', 'source'] or
                 bus_name_from_list.lower() in ['sourcebus', 'source']):
                 continue
-            
+
             # OpenDSS converts names to lowercase, so try to match against our expected buses (case-insensitive)
             matched_bus_id = None
             matched_bus_name = None
-            
+
             # Try case-insensitive matching against our bus IDs
             for key, value in BusbarsDict.items():
                 # OpenDSS lowercases names, so compare lowercase versions
@@ -5584,16 +5584,16 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                     bus_number = value
                     # print(f"    ? Matched to user bus: {matched_bus_name}")  # Reduced logging
                     break
-            
+
             if not matched_bus_id:
                 continue
-            
+
             # Skip if we've already processed this bus number
             if bus_number in processed_buses:
                 continue
-            
+
             processed_buses.add(bus_number)
-            
+
             try:
                 # 1-phase buses return one node (2 numbers). The 3-phase formula
                 # indexes Vb/Vc and then the result box falls back to the rated voltage.
@@ -5616,7 +5616,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                     V1_mag_ll_kv = V1_mag_ln_kv * math.sqrt(3)
                     vm_pu = _bus_vm_pu_from_opendss(V1_mag_ll_kv, BusbarsDictVoltage, matched_bus_id)
                     va_degree = dss.Bus.puVmagAngle()[1] if len(dss.Bus.puVmagAngle()) > 1 else 0.0
-                
+
                 # P, Q, PF, Q/P for bus result box (from aggregated bus power)
                 p_mw = None
                 q_mvar = None
@@ -5630,7 +5630,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                     s = math.sqrt(p_kw * p_kw + q_kvar * q_kvar)
                     pf = (p_kw / s) if s > 0 else None
                     q_p = (q_kvar / p_kw) if p_kw != 0 else None
-                
+
                 # Use name/id as stored (underscore format to match pandapower/frontend)
                 frontend_bus_id = matched_bus_id
                 frontend_bus_name = matched_bus_name
@@ -5647,7 +5647,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                 )
                 busbarList.append(busbar)
                 # print(f"    ? Added to results: {frontend_bus_name} (vm_pu={vm_pu:.6f}, va_degree={va_degree:.6f})")  # Reduced logging
-                
+
             except Exception as e:
                 # Add with default values - use name/id as stored
                 frontend_bus_id = matched_bus_id
@@ -5665,7 +5665,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                     vm_kv=_fb_kv if _fb_kv > 0 else None,
                 )
                 busbarList.append(busbar)
-                
+
     except Exception as e:
         # Fallback to default processing if OpenDSS bus access fails
         for bus_name in BusbarsDictConnectionToName.keys():
@@ -5697,21 +5697,21 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                     vm_kv=_fb_vn if _fb_vn > 0 else None,
                 )
                 busbarList.append(busbar)
-                
+
             except Exception as e2:
                 continue
-    
+
     # Process line results - iterate through ALL lines we created (not just OpenDSS's active ones)
     # This ensures we get results for disabled lines too (with zero values)
-    
+
     for key, line_name in LinesDict.items():
         try:
             # Set the active element
             dss.Circuit.SetActiveElement(f"Line.{line_name}")
-            
+
             # Check if the line is enabled
             is_enabled = dss.CktElement.Enabled()
-            
+
             if is_enabled:
                 powers = dss.CktElement.Powers()
                 if len(powers) >= 2:
@@ -5750,7 +5750,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                     if max_i_ka_raw is not None:
                         max_i_ka = float(max_i_ka_raw)
                     break
-            
+
             if max_i_ka and max_i_ka > 0 and is_enabled:
                 # The larger end current, as in pandapower: on long or cable lines the charging
                 # current makes the two ends differ (case39 Line_14: 4.6 % from the sending end
@@ -5763,41 +5763,41 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
             # Convert IDs back to hash format for frontend
             frontend_name = key
             frontend_id = LinesDictId[key]
-            
+
             line = LineOut(
-                name=frontend_name, 
-                id=frontend_id, 
-                p_from_mw=p_from_mw, 
-                q_from_mvar=q_from_mvar, 
-                p_to_mw=p_to_mw, 
-                q_to_mvar=q_to_mvar, 
-                i_from_ka=i_from_ka, 
-                i_to_ka=i_to_ka, 
+                name=frontend_name,
+                id=frontend_id,
+                p_from_mw=p_from_mw,
+                q_from_mvar=q_from_mvar,
+                p_to_mw=p_to_mw,
+                q_to_mvar=q_to_mvar,
+                i_from_ka=i_from_ka,
+                i_to_ka=i_to_ka,
                 loading_percent=loading_percent
             )
             linesList.append(line)
-            
+
         except Exception as e:
             # Still add the line to results with zero values
             try:
                 frontend_name = key
                 frontend_id = LinesDictId[key]
                 line = LineOut(
-                    name=frontend_name, 
-                    id=frontend_id, 
-                    p_from_mw=0.0, 
-                    q_from_mvar=0.0, 
-                    p_to_mw=0.0, 
-                    q_to_mvar=0.0, 
-                    i_from_ka=0.0, 
-                    i_to_ka=0.0, 
+                    name=frontend_name,
+                    id=frontend_id,
+                    p_from_mw=0.0,
+                    q_from_mvar=0.0,
+                    p_to_mw=0.0,
+                    q_to_mvar=0.0,
+                    i_from_ka=0.0,
+                    i_to_ka=0.0,
                     loading_percent=0.0
                 )
                 linesList.append(line)
             except Exception:
                 pass
-    
-    
+
+
     # Process load results - iterate through ALL loads we created
     # Warnings name loads the way the user labelled them, not by their mxCell id.
     load_labels = {}
@@ -5808,10 +5808,10 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
         try:
             # Set the active element
             dss.Circuit.SetActiveElement(f"Load.{load_name}")
-            
+
             # Check if the load is enabled
             is_enabled = dss.CktElement.Enabled()
-            
+
             if is_enabled:
                 powers = dss.CktElement.Powers()
                 p_mw, q_mvar = _opendss_ckt_pq_mw(powers, 0)
@@ -5873,7 +5873,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                 p_set_mw=p_set_mw, vm_pu=vm_pu,
             )
             loadsList.append(load)
-                            
+
         except Exception as e:
             # Still add the load to results with zero values
             try:
@@ -5883,18 +5883,18 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                 loadsList.append(load)
             except Exception:
                 pass
-    
-    
+
+
     # Process static generators (created as Generator elements) - iterate through ALL generators we created
-    
+
     for key, gen_name in GeneratorsDict.items():
         try:
             # Set this Generator as the active circuit element (static generators are created as Generator, not PVSystem)
             dss.Circuit.SetActiveElement(f"Generator.{gen_name}")
-            
+
             # Check if the generator is enabled
             is_enabled = dss.CktElement.Enabled()
-            
+
             if is_enabled:
                 # Get generator powers (solution values; Model 1 = constant P,Q so these match setpoint)
                 powers = dss.CktElement.Powers()
@@ -5948,65 +5948,65 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
             # Convert IDs back to hash format
             frontend_name = key
             frontend_id = GeneratorsDictId[key]
-            
+
             generator = GeneratorOut(
-                name=frontend_name, 
-                id=frontend_id, 
-                p_mw=p_mw, 
-                q_mvar=q_mvar, 
-                va_degree=va_degree, 
+                name=frontend_name,
+                id=frontend_id,
+                p_mw=p_mw,
+                q_mvar=q_mvar,
+                va_degree=va_degree,
                 vm_pu=vm_pu
             )
             generatorsList.append(generator)
             # print(f"    ? Added Generator (static generator): {frontend_name}, P={p_mw:.3f} MW, Q={q_mvar:.3f} MVAr, V={vm_pu:.3f} pu")  # Reduced logging
-                        
+
         except Exception as e:
             # Still add the generator to results with zero values
             try:
                 frontend_name = key
                 frontend_id = GeneratorsDictId[key]
                 generator = GeneratorOut(
-                    name=frontend_name, 
-                    id=frontend_id, 
-                    p_mw=0.0, 
-                    q_mvar=0.0, 
-                    va_degree=0.0, 
+                    name=frontend_name,
+                    id=frontend_id,
+                    p_mw=0.0,
+                    q_mvar=0.0,
+                    va_degree=0.0,
                     vm_pu=1.0
                 )
                 generatorsList.append(generator)
             except Exception:
                 pass
-    
-    
+
+
     # Process transformer results - iterate through ALL transformers we created
-   
-    
+
+
     for key, trafo_name in TransformersDict.items():
         try:
             # Set the active element
             dss.Circuit.SetActiveElement(f"Transformer.{trafo_name}")
-            
+
             # Check if the transformer is enabled
             is_enabled = dss.CktElement.Enabled()
-            
+
             if is_enabled:
                 # Get powers (in kW and kvar) for transformer
                 powers = dss.CktElement.Powers()
                 # Initialize power values
                 p_hv_mw = q_hv_mvar = p_lv_mw = q_lv_mvar = pl_mw = ql_mvar = 0.0
-                
+
                 if len(powers) >= 2:
                     n_conductors = dss.CktElement.NumConductors()
                     n_phases = dss.CktElement.NumPhases()
                     p_hv_kw, q_hv_kvar = _opendss_terminal_pq_kw(powers, 0, n_conductors, n_phases)
                     p_lv_kw, q_lv_kvar = _opendss_terminal_pq_kw(powers, 1, n_conductors, n_phases)
-                    
+
                     # Convert to MW/MVAr
                     p_hv_mw = p_hv_kw / 1000.0 if not math.isnan(p_hv_kw) else 0.0
                     q_hv_mvar = q_hv_kvar / 1000.0 if not math.isnan(q_hv_kvar) else 0.0
                     p_lv_mw = p_lv_kw / 1000.0 if not math.isnan(p_lv_kw) else 0.0
                     q_lv_mvar = q_lv_kvar / 1000.0 if not math.isnan(q_lv_kvar) else 0.0
-                    
+
                     # Try to get losses directly from OpenDSS
                     try:
                         losses_direct = dss.CktElement.Losses()
@@ -6014,11 +6014,11 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                             # OpenDSS returns losses in Watts (W), not kW
                             pl_direct_w = losses_direct[0]
                             ql_direct_var = losses_direct[1]
-                       
+
                             # Convert from Watts to MW (divide by 1,000,000)
                             pl_mw = pl_direct_w / 1e6
                             ql_mvar = ql_direct_var / 1e6
-                         
+
                         else:
                             raise ValueError("Losses array too short")
                     except Exception as e:
@@ -6027,11 +6027,11 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                         # Losses = P_terminal1 + P_terminal2 (algebraic sum)
                         pl_mw = p_hv_mw + p_lv_mw
                         ql_mvar = q_hv_mvar + q_lv_mvar
-                    
-                
+
+
                 # Get complex currents [I1_real, I1_imag, I2_real, I2_imag, I3_real, I3_imag, ...] in Amperes
                 currents = dss.CktElement.Currents()
-                
+
                 if len(currents) >= 2:
                     n_conductors = dss.CktElement.NumConductors()
                     n_phases = dss.CktElement.NumPhases()
@@ -6054,7 +6054,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                                 elem_type = elem_data.get('typ', '')  # Note: 'typ' not 'element_type'
                                 elem_name = elem_data.get('name', '')
                                 elem_id = elem_data.get('id', '')
-                                
+
                                 # Match transformer by type and name/id (typ is usually "Transformer0", etc.)
                                 if (elem_type.startswith("Transformer") or elem_type.startswith("Two Winding Transformer")) and not elem_type.startswith("Three Winding Transformer"):
                                     # Match by name (most reliable) - sanitize for comparison
@@ -6065,7 +6065,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                                     elif elem_id == TransformersDictId.get(key, ''):
                                         element_data = elem_data
                                         break
-                        
+
                         if element_data:
                             sn_mva_raw = element_data.get('sn_mva')
                             if sn_mva_raw is not None:
@@ -6086,12 +6086,12 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                     if sn_mva is None:
                         sn_kva_reported = dss.Transformers.kVA()
                         sn_mva = sn_kva_reported / 1000.0
-                    
+
                     # Get HV voltage from first winding
                     dss.Transformers.Wdg(1)
                     vn_hv_kv = dss.Transformers.kV()
-                    
-                    
+
+
                     # Number of phases of the active transformer. opendssdirect has no
                     # Transformers.Phases(); calling it raised, the fallback of 3 applied sqrt(3)
                     # to single-phase units and showed them 73 % more loaded than they are.
@@ -6100,7 +6100,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                     except Exception:
                         num_phases = 3
 
-                    
+
                     # Loading as pandapower defines it (trafo_loading="current"): the larger winding
                     # current against that winding's rated current, I * Vn * sqrt(3) / Sn. The HV
                     # terminal MVA used before scales with the actual voltage, so a transformer at
@@ -6128,12 +6128,12 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
             # Convert IDs back to hash format for frontend
             frontend_name = key
             frontend_id = TransformersDictId[key]
-            
+
             transformer = TransformerOut(
-                name=frontend_name, 
-                id=frontend_id, 
-                i_hv_ka=i_hv_ka, 
-                i_lv_ka=i_lv_ka, 
+                name=frontend_name,
+                id=frontend_id,
+                i_hv_ka=i_hv_ka,
+                i_lv_ka=i_lv_ka,
                 loading_percent=loading_percent,
                 p_hv_mw=p_hv_mw,
                 q_hv_mvar=q_hv_mvar,
@@ -6143,17 +6143,17 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                 ql_mvar=ql_mvar
             )
             transformersList.append(transformer)
-                        
+
         except Exception as e:
             # Still add the transformer to results with zero values
             try:
                 frontend_name = key
                 frontend_id = TransformersDictId[key]
                 transformer = TransformerOut(
-                    name=frontend_name, 
-                    id=frontend_id, 
-                    i_hv_ka=0.0, 
-                    i_lv_ka=0.0, 
+                    name=frontend_name,
+                    id=frontend_id,
+                    i_hv_ka=0.0,
+                    i_lv_ka=0.0,
                     loading_percent=0.0,
                     p_hv_mw=0.0,
                     q_hv_mvar=0.0,
@@ -6256,12 +6256,12 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                             # Convert IDs back to hash format for frontend
                             frontend_name = key
                             frontend_id = CapacitorsDictId[key]
-                            
+
                             capacitor = CapacitorOut(
-                                name=frontend_name, 
-                                id=frontend_id, 
-                                p_mw=p_mw, 
-                                q_mvar=q_mvar, 
+                                name=frontend_name,
+                                id=frontend_id,
+                                p_mw=p_mw,
+                                q_mvar=q_mvar,
                                 vm_pu=vm_pu
                             )
                             capacitorsList.append(capacitor)
@@ -6271,10 +6271,10 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
             except Exception as e:
                 pass
             dss.Capacitors.Next()
-    
+
     # Process shunt results (reactors in OpenDSS)
     # Use alternative method if dss.reactors is not available
-    
+
     try:
         # Process each expected shunt directly by setting it as active element
         if ShuntsDict:
@@ -6299,13 +6299,13 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                                         dss.Circuit.SetActiveElement(f"Load.{dss_elem_name}")
                                     except Exception:
                                         pass
-                    
+
                     # Get element info
                     element_name = dss.CktElement.Name()
-                    
+
                     # Get powers
                     powers = dss.CktElement.Powers()
-                    
+
                     # Reactors can be single-phase or three-phase
                     if len(powers) >= 6:
                         # Three-phase reactor
@@ -6318,11 +6318,11 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                     else:
                         p_raw = 0.0
                         q_raw = 0.0
-                    
+
                     # Convert to MW/MVar and handle NaN
                     p_mw = (p_raw / 1000.0) if (not math.isnan(p_raw) and not math.isinf(p_raw)) else 0.0
                     q_mvar = (q_raw / 1000.0) if (not math.isnan(q_raw) and not math.isinf(q_raw)) else 0.0
-                    
+
 
                     # Get voltage value from the shunt's bus using user-specified base voltage
                     vm_pu = 1.0
@@ -6358,16 +6358,16 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                     # Convert IDs back to hash format for frontend
                     frontend_name = key
                     frontend_id = ShuntsDictId[key]
-                    
+
                     shunt = ShuntOut(
-                        name=frontend_name, 
-                        id=frontend_id, 
-                        p_mw=p_mw, 
-                        q_mvar=q_mvar, 
+                        name=frontend_name,
+                        id=frontend_id,
+                        p_mw=p_mw,
+                        q_mvar=q_mvar,
                         vm_pu=vm_pu
                     )
                     shuntsList.append(shunt)
-                    
+
                 except Exception as e:
                     continue
         else:
@@ -6396,7 +6396,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                             # Convert IDs back to hash format for frontend
                             frontend_name = key
                             frontend_id = StoragesDictId[key]
-                            
+
                             inv_mode = storage_inv_mode_by_id.get(str(frontend_id), '')
                             vm_pu_val = None
                             try:
@@ -6430,9 +6430,9 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                                     _opendss_warn(f"Storage '{uf}': {storage_note}")
 
                             storage = StorageOut(
-                                name=frontend_name, 
-                                id=frontend_id, 
-                                p_mw=p_mw, 
+                                name=frontend_name,
+                                id=frontend_id,
+                                p_mw=p_mw,
                                 q_mvar=q_mvar,
                                 inv_control_mode=inv_mode,
                                 vm_pu=vm_pu_val,
@@ -6455,7 +6455,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
             for _ in range(dss.PVsystems.Count()):
                 try:
                     pvsystem_name = dss.PVsystems.Name()
-                    
+
                     for key, value in PVSystemsDict.items():
                         # OpenDSS lowercases names, so compare case-insensitively
                         if value.lower() == pvsystem_name.lower() or key.lower() == pvsystem_name.lower():
@@ -6477,7 +6477,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                                 va_degree = 0.0
                                 irradiance = 1.0
                                 temperature = 25.0
-                                
+
                                 try:
                                     # Get irradiance and temperature from PVSystem properties
                                     if hasattr(dss.PVsystems, 'Irradiance'):
@@ -6516,7 +6516,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                 except Exception as e:
                     pass
                 dss.PVsystems.Next()
-        
+
     else:
         pass
     # Process external grid results (deduplicate by matched_key so each grid appears once)
@@ -6570,7 +6570,7 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
                         # Use name/id as stored (underscore format to match pandapower/frontend)
                         frontend_name = matched_key
                         frontend_id = ExternalGridsDictId[matched_key]
-                        
+
                         externalGrid = ExternalGridOut(
                             name=frontend_name,
                             id=frontend_id,
@@ -6585,10 +6585,10 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
             except Exception as e:
                 pass
             dss.Vsources.Next()
-    
+
     # Build final result using simplified structure (no output classes)
     result = {}
-    
+
     if busbarList:
         result['busbars'] = busbarList
     if linesList:
@@ -6645,22 +6645,22 @@ def _powerflow_impl(in_data, frequency, mode, algorithm, loadmodel, max_iteratio
     try:
         # Optimized: Remove indent=4 to reduce payload size by ~40%
         response = json.dumps(result, default=safe_json_serializer, separators=(',', ':'))
-        
+
         return response
     except Exception as json_error:
         return _opendss_error_response(
             "JSON serialization failed", opendss_commands, export_commands, message=str(json_error))
-        
+
         #U[pu],angle[degree]
-        #print(dss.Bus.puVmagAngle())    
+        #print(dss.Bus.puVmagAngle())
         #dss.Circuit.SetActiveElement(dss.bus.name)
         #print(dss.CktElement.Powers())
         #print(dss.circuit.total_power)
     #P[MW]
     #Q[MVar]
     #PF
-        
-        
+
+
 def harmonic_analysis(in_data, frequency, mode, algorithm, loadmodel, max_iterations,
                       tolerance, controlmode, harmonics, neglect_load_y=False,
                       export_commands=False, operating_point_network=None, scan=None):
